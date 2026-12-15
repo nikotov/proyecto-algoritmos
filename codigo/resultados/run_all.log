@@ -1,0 +1,125 @@
+...............                                                          [100%]
+15 passed in 8.21s
+Entorno: python 3.10.4, scipy 1.15.3, numpy 1.26.4, Darwin arm64, arm
+
+== 1/3 pruebas (pytest) ==
+
+== 2/3 baterías ==
+{
+ "A_instancias": 61,
+ "A_si": 30,
+ "A_no": 31,
+ "A_fallos": 0,
+ "A_relajacion_factible": 61,
+ "A_no_con_relajacion_factible": 31,
+ "B_instancias": 61,
+ "B_si": 30,
+ "B_no": 31,
+ "B_fallos": 0,
+ "h_soluciones_probadas": 1112,
+ "h_exhaustivas": 236,
+ "h_fallos": 0
+}
+
+== 3/3 experimento ==
+Entorno: python 3.10.4, scipy 1.15.3, numpy 1.26.4, Darwin arm64, arm
+n=  20 ratio=4.26 sem=22026: directo SI       0.00s nodos=    1 | desvío SI       0.00s nodos=    1
+n=  20 ratio=4.26 sem=22027: directo NO       0.04s nodos=    0 | desvío NO       0.07s nodos=    0
+n=  20 ratio=4.26 sem=22028: directo SI       0.00s nodos=    1 | desvío SI       0.01s nodos=    1
+n=  20 ratio=4.26 sem=22029: directo SI       0.00s nodos=    1 | desvío SI       0.00s nodos=    1
+n=  20 ratio=4.26 sem=22030: directo SI       0.01s nodos=    1 | desvío SI       0.03s nodos=    1
+n=  40 ratio=4.26 sem=42026: directo SI       0.01s nodos=    1 | desvío SI       0.01s nodos=    1
+n=  40 ratio=4.26 sem=42027: directo SI       0.04s nodos=    1 | desvío SI       0.24s nodos=   25
+n=  40 ratio=4.26 sem=42028: directo SI       0.04s nodos=    1 | desvío SI       0.21s nodos=   14
+n=  40 ratio=4.26 sem=42029: directo NO       0.11s nodos=    0 | desvío NO       0.22s nodos=    0
+n=  40 ratio=4.26 sem=42030: directo SI       0.04s nodos=    1 | desvío SI       0.33s nodos=   61
+n=  60 ratio=4.26 sem=62026: directo NO       0.18s nodos=    0 | desvío NO       0.66s nodos=    0
+n=  60 ratio=4.26 sem=62027: directo NO       0.18s nodos=    0 | desvío NO       0.52s nodos=    0
+n=  60 ratio=4.26 sem=62028: directo NO       0.22s nodos=    0 | desvío NO       0.55s nodos=    0
+n=  60 ratio=4.26 sem=62029: directo NO       0.18s nodos=    0 | desvío NO       0.46s nodos=    0
+n=  60 ratio=4.26 sem=62030: directo NO       0.19s nodos=    0 | desvío NO       0.54s nodos=    0
+n=  80 ratio=4.26 sem=82026: directo SI       0.11s nodos=    1 | desvío SI       0.01s nodos=    1
+n=  80 ratio=4.26 sem=82027: directo SI       0.11s nodos=    1 | desvío SI       0.24s nodos=    1
+n=  80 ratio=4.26 sem=82028: directo SI       0.27s nodos=   80 | desvío SI       0.42s nodos=   77
+n=  80 ratio=4.26 sem=82029: directo NO       0.33s nodos=    0 | desvío NO       1.10s nodos=    0
+n=  80 ratio=4.26 sem=82030: directo NO       0.36s nodos=    0 | desvío NO       1.17s nodos=    0
+n= 100 ratio=4.26 sem=102026: directo SI       0.08s nodos=    1 | desvío SI       0.70s nodos=  135
+n= 100 ratio=4.26 sem=102027: directo SI       0.24s nodos=   23 | desvío SI       1.07s nodos=  193
+n= 100 ratio=4.26 sem=102028: directo NO       0.54s nodos=    0 | desvío NO       2.25s nodos=    0
+n= 100 ratio=4.26 sem=102029: directo NO       0.77s nodos=    0 | desvío NO       2.64s nodos=    0
+n= 100 ratio=4.26 sem=102030: directo NO       0.93s nodos=    0 | desvío NO       4.03s nodos=    0
+n= 125 ratio=4.26 sem=127026: directo SI       0.79s nodos=  378 | desvío SI       2.25s nodos=  749
+n= 125 ratio=4.26 sem=127027: directo NO       3.81s nodos=    0 | desvío LIMITE  20.01s nodos=    0
+n= 125 ratio=4.26 sem=127028: directo NO       2.19s nodos=    0 | desvío NO      12.14s nodos=    0
+n= 125 ratio=4.26 sem=127029: directo SI       0.96s nodos=  721 | desvío SI       5.66s nodos= 2328
+n= 125 ratio=4.26 sem=127030: directo NO       1.83s nodos=    0 | desvío NO       9.24s nodos=    0
+n= 150 ratio=4.26 sem=152026: directo SI      17.49s nodos=15165 | desvío LIMITE  20.01s nodos=    0
+n= 150 ratio=4.26 sem=152027: directo SI       1.67s nodos= 1099 | desvío LIMITE  20.01s nodos=    0
+n= 150 ratio=4.26 sem=152028: directo SI       0.58s nodos=   89 | desvío SI       7.16s nodos= 2125
+n= 150 ratio=4.26 sem=152029: directo SI       0.74s nodos=  270 | desvío SI       5.39s nodos= 1257
+n= 150 ratio=4.26 sem=152030: directo SI       2.30s nodos= 1758 | desvío SI       1.80s nodos=  170
+n= 175 ratio=4.26 sem=177026: directo LIMITE  20.00s nodos=    0 | desvío LIMITE  20.01s nodos=    0
+n= 175 ratio=4.26 sem=177027: directo NO      18.15s nodos=    0 | desvío LIMITE  20.02s nodos=    0
+n= 175 ratio=4.26 sem=177028: directo LIMITE  20.01s nodos=    0 | desvío LIMITE  20.01s nodos=    0
+n= 175 ratio=4.26 sem=177029: directo SI       5.99s nodos= 4184 | desvío LIMITE  20.01s nodos=    0
+n= 175 ratio=4.26 sem=177030: directo SI       4.82s nodos= 3112 | desvío LIMITE  20.01s nodos=    0
+n= 200 ratio=4.26 sem=202026: directo LIMITE  20.00s nodos=    0 | desvío LIMITE  20.01s nodos=    0
+n= 200 ratio=4.26 sem=202027: directo SI      13.09s nodos= 7195 | desvío LIMITE  20.01s nodos=    0
+n= 200 ratio=4.26 sem=202028: directo LIMITE  20.00s nodos=    0 | desvío LIMITE  20.01s nodos=    0
+n= 200 ratio=4.26 sem=202029: directo SI      12.35s nodos= 6906 | desvío LIMITE  20.01s nodos=    0
+n= 200 ratio=4.26 sem=202030: directo LIMITE  20.00s nodos=    0 | desvío LIMITE  20.01s nodos=    0
+n= 250 ratio=4.26 sem=252026: directo LIMITE  20.00s nodos=    0 | desvío LIMITE  20.02s nodos=    0
+n= 250 ratio=4.26 sem=252027: directo LIMITE  20.00s nodos=    0 | desvío LIMITE  20.02s nodos=    0
+n= 250 ratio=4.26 sem=252028: directo LIMITE  20.00s nodos=    0 | desvío LIMITE  20.01s nodos=    0
+n= 250 ratio=4.26 sem=252029: directo LIMITE  20.00s nodos=    0 | desvío LIMITE  20.01s nodos=    0
+n= 250 ratio=4.26 sem=252030: directo SI       9.17s nodos= 2308 | desvío LIMITE  20.02s nodos=    0
+
+Resumen:
+ratio=4.26 n=  20 directo  vars=   20 restr=   85 resueltas=1.0 t_med=   0.00s nodos_med=1
+ratio=4.26 n=  20 desvio   vars=  106 restr=  170 resueltas=1.0 t_med=   0.01s nodos_med=1
+ratio=4.26 n=  40 directo  vars=   40 restr=  170 resueltas=1.0 t_med=   0.04s nodos_med=1
+ratio=4.26 n=  40 desvio   vars=  211 restr=  340 resueltas=1.0 t_med=   0.22s nodos_med=14
+ratio=4.26 n=  60 directo  vars=   60 restr=  256 resueltas=1.0 t_med=   0.18s nodos_med=0
+ratio=4.26 n=  60 desvio   vars=  317 restr=  512 resueltas=1.0 t_med=   0.54s nodos_med=0
+ratio=4.26 n=  80 directo  vars=   80 restr=  341 resueltas=1.0 t_med=   0.27s nodos_med=1
+ratio=4.26 n=  80 desvio   vars=  422 restr=  682 resueltas=1.0 t_med=   0.42s nodos_med=1
+ratio=4.26 n= 100 directo  vars=  100 restr=  426 resueltas=1.0 t_med=   0.54s nodos_med=0
+ratio=4.26 n= 100 desvio   vars=  527 restr=  852 resueltas=1.0 t_med=   2.25s nodos_med=0
+ratio=4.26 n= 125 directo  vars=  125 restr=  532 resueltas=1.0 t_med=   1.83s nodos_med=0
+ratio=4.26 n= 125 desvio   vars=  658 restr= 1064 resueltas=0.8 t_med=   9.24s nodos_med=374.5
+ratio=4.26 n= 150 directo  vars=  150 restr=  639 resueltas=1.0 t_med=   1.67s nodos_med=1099
+ratio=4.26 n= 150 desvio   vars=  790 restr= 1278 resueltas=0.6 t_med=   7.16s nodos_med=1257
+ratio=4.26 n= 175 directo  vars=  175 restr=  746 resueltas=0.6 t_med=  18.15s nodos_med=3112
+ratio=4.26 n= 175 desvio   vars=  922 restr= 1492 resueltas=0.0 t_med=  20.00s nodos_med=nan
+ratio=4.26 n= 200 directo  vars=  200 restr=  852 resueltas=0.4 t_med=  20.00s nodos_med=7050.5
+ratio=4.26 n= 200 desvio   vars= 1053 restr= 1704 resueltas=0.0 t_med=  20.00s nodos_med=nan
+ratio=4.26 n= 250 directo  vars=  250 restr= 1065 resueltas=0.2 t_med=  20.00s nodos_med=2308
+ratio=4.26 n= 250 desvio   vars= 1316 restr= 2130 resueltas=0.0 t_med=  20.00s nodos_med=nan
+
+Escrito: /Users/joshuareinoso/Desktop/Proyect/Algoritms/ProyectoAv/codigo/resultados/experimento.csv, /Users/joshuareinoso/Desktop/Proyect/Algoritms/ProyectoAv/codigo/resultados/experimento.png/.pdf
+Entorno: python 3.10.4, scipy 1.15.3, numpy 1.26.4, Darwin arm64, arm
+n= 200 ratio=3.0 sem=202026: directo SI       0.03s nodos=    1 | desvío SI       0.01s nodos=    1
+n= 200 ratio=3.0 sem=202027: directo SI       0.06s nodos=    1 | desvío SI       0.11s nodos=    1
+n= 200 ratio=3.0 sem=202028: directo SI       0.06s nodos=    1 | desvío SI       0.05s nodos=    1
+n= 200 ratio=3.0 sem=202029: directo SI       0.00s nodos=    1 | desvío SI       0.01s nodos=    1
+n= 200 ratio=3.0 sem=202030: directo SI       0.00s nodos=    1 | desvío SI       0.18s nodos=    1
+n= 500 ratio=3.0 sem=502026: directo SI       0.01s nodos=    1 | desvío SI       0.21s nodos=    1
+n= 500 ratio=3.0 sem=502027: directo SI       0.04s nodos=    1 | desvío SI       1.24s nodos=    1
+n= 500 ratio=3.0 sem=502028: directo SI       0.11s nodos=    1 | desvío SI       0.66s nodos=    1
+n= 500 ratio=3.0 sem=502029: directo SI       0.01s nodos=    1 | desvío SI       0.05s nodos=    1
+n= 500 ratio=3.0 sem=502030: directo SI       0.01s nodos=    1 | desvío SI       0.59s nodos=    1
+n=1000 ratio=3.0 sem=1002026: directo SI       0.07s nodos=    1 | desvío SI       2.13s nodos=    1
+n=1000 ratio=3.0 sem=1002027: directo SI       0.07s nodos=    1 | desvío SI       0.77s nodos=    1
+n=1000 ratio=3.0 sem=1002028: directo SI       0.08s nodos=    1 | desvío SI       1.80s nodos=    1
+n=1000 ratio=3.0 sem=1002029: directo SI       0.07s nodos=    1 | desvío SI       2.28s nodos=    1
+n=1000 ratio=3.0 sem=1002030: directo SI       0.07s nodos=    1 | desvío LIMITE  20.10s nodos=    0
+
+Resumen:
+ratio=3.0 n= 200 directo  vars=  200 restr=  600 resueltas=1.0 t_med=   0.03s nodos_med=1
+ratio=3.0 n= 200 desvio   vars=  801 restr= 1200 resueltas=1.0 t_med=   0.05s nodos_med=1
+ratio=3.0 n= 500 directo  vars=  500 restr= 1500 resueltas=1.0 t_med=   0.01s nodos_med=1
+ratio=3.0 n= 500 desvio   vars= 2001 restr= 3000 resueltas=1.0 t_med=   0.59s nodos_med=1
+ratio=3.0 n=1000 directo  vars= 1000 restr= 3000 resueltas=1.0 t_med=   0.07s nodos_med=1
+ratio=3.0 n=1000 desvio   vars= 4001 restr= 6000 resueltas=0.8 t_med=   2.13s nodos_med=1.0
+
+Escrito: /Users/joshuareinoso/Desktop/Proyect/Algoritms/ProyectoAv/codigo/resultados/experimento_ratio3.csv, /Users/joshuareinoso/Desktop/Proyect/Algoritms/ProyectoAv/codigo/resultados/experimento_ratio3.png/.pdf

@@ -1,0 +1,254 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,graphicx,enumitem,xcolor,float}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage[font=small,labelfont=bf]{caption}
+\setlist{itemsep=1pt,topsep=3pt,parsep=0pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\emergencystretch=3em
+
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}
+\newtheorem{lema}{Lema}
+\newtheorem{prop}{Proposición}
+\theoremstyle{remark}
+\newtheorem*{obs}{Observación}
+
+\definecolor{azul}{HTML}{1F77B4}\definecolor{nara}{HTML}{D95F02}
+\newcommand{\NAE}{\ensuremath{\mathrm{NAE}}}
+\newcommand{\lit}{\ell}
+\newcommand{\nae}[1]{\NAE(#1)}
+\lstset{basicstyle=\ttfamily\footnotesize,columns=fullflexible,frame=single,framesep=3pt,
+  xleftmargin=2pt,xrightmargin=2pt,showstringspaces=false,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {¬}{{$\neg$}}1}
+
+\title{\textbf{Ida y vuelta: 3-SAT $\to$ NAE-3SAT con programación entera}\\[2pt]
+\large Proyecto Final --- CMP-4007 Algoritmos Avanzados (USFQ, 2026-10)\\Pareja 1, par 12}
+\author{Nicolás Tovar \and Joshua Reinoso}
+\date{Diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}\noindent
+Elegimos el par 12 del menú: $B=$ 3-SAT y $A=$ NAE-3SAT («no todos iguales»). Formulamos $A$ como un programa entero de factibilidad
+con $n$ variables binarias y $m$ restricciones dobles, y probamos su corrección en las dos direcciones. La reducción son dos algoritmos
+lineales: $f$ agrega una variable global $z$ y una variable fresca $y_j$ por cláusula, y parte cada cláusula $(a\lor b\lor c)$ en
+$\nae{a,b,y_j}$ y $\nae{\neg y_j,c,z}$; $h$ complementa la solución si $z=1$ y descarta las variables auxiliares.
+Demostramos que $h(S)$ es solución de $x$ para \emph{toda} solución $S$ de $f(x)$, no solo para la que construye la prueba.
+Una batería de 61+61 instancias contra fuerza bruta y $1112$ soluciones de $f(x)$ pasadas por $h$ no encontraron fallos.
+La relajación lineal de $A$ es \emph{siempre} factible ($x_i=\tfrac12$), así que no sirve para decidir nada. En el experimento (Parte~3), el camino directo resolvió 41 de 50 instancias contra 32 del desvío, fue más rápido en 28 de las 32 que ambos resolvieron
+(razón mediana 3,4) y llegó a $n=150$ frente a $n\approx100$--$125$; las amenazas a la validez se discuten allí.
+\end{abstract}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=2.3cm,>=Stealth,
+  caja/.style={draw,rounded corners=2pt,minimum height=0.8cm,minimum width=1.7cm,font=\small,align=center},
+  ver/.style={draw,dashed,rounded corners=2pt,font=\scriptsize,align=center,fill=gray!10}]
+ \node[caja] (x) {$x$\\3-SAT};
+ \node[caja,right=of x] (fx) {$f(x)$\\NAE-3SAT};
+ \node[caja,right=of fx,fill=gray!15] (S) {$S$ (solver\\HiGHS)};
+ \node[caja,right=of S] (hS) {$h(S)$\\asignación};
+ \draw[->] (x) -- node[above,font=\scriptsize]{$f$} (fx);
+ \draw[->] (fx) -- node[above,font=\scriptsize]{milp} (S);
+ \draw[->] (S) -- node[above,font=\scriptsize]{$h$} (hS);
+ \node[ver,below=0.5cm of S] (v1) {verificador\\NAE-3SAT};
+ \node[ver,below=0.5cm of hS] (v2) {verificador\\3-SAT};
+ \draw[dashed,->] (S) -- (v1); \draw[dashed,->] (hS) -- (v2);
+\end{tikzpicture}
+\caption{El viaje de ida y vuelta. Lo que escribimos y demostramos: $f$, el programa entero de $A$, $h$ y los dos verificadores.}
+\end{figure}
+
+%=====================================================================
+\section{Parte 1 --- El problema $A$ = NAE-3SAT y su programa entero}
+%=====================================================================
+\textbf{Notación.} Una fórmula $F$ tiene $n$ variables y $m$ cláusulas; cada cláusula $C_j=(l_{j1},l_{j2},l_{j3})$ tiene tres literales de
+variables distintas. Una asignación $a\in\{0,1\}^n$ da a un literal $l=\pm i$ el valor $\lit_a(l)=a_i$ si $l=+i$ y $1-a_i$ si $l=-i$.
+Tamaño de la entrada: $\Theta(m\log n)$ bits.
+
+\subsection{Definición y $A\in\mathrm{NP}$ (1.1)}
+\textbf{NAE-3SAT.} Entrada: $F$ como arriba. Pregunta: ¿existe $a\in\{0,1\}^n$ tal que cada cláusula tenga al menos un literal verdadero
+\emph{y} al menos uno falso, es decir $1\le \lit_a(l_{j1})+\lit_a(l_{j2})+\lit_a(l_{j3})\le 2$ para todo $j$?
+
+\textbf{Pertenencia a NP.} El certificado es la asignación $a$: $n$ bits, polinomial en la entrada. El verificador
+\texttt{verificador\_nae} comprueba $a\in\{0,1\}^n$ y, para cada cláusula, calcula la suma entera de sus tres valores y exige que esté en $\{1,2\}$:
+$3m$ evaluaciones de literales y $m$ comparaciones, $O(n+m)$ operaciones, sin solver y sin flotantes.
+
+\subsection{Formulación (1.2)}
+\begin{itemize}
+\item \textbf{Variables:} $x_i\in\{0,1\}$, $i=1,\dots,n$ (\emph{$n$ variables enteras binarias}).
+\item \textbf{Restricciones:} una por cláusula, con $\hat\lit(+i)=x_i$ y $\hat\lit(-i)=1-x_i$:
+\[1\;\le\;\hat\lit(l_{j1})+\hat\lit(l_{j2})+\hat\lit(l_{j3})\;\le\;2\qquad(j=1,\dots,m).\]
+En forma matricial $\ell\le Ax\le u$ con $A\in\{-1,0,1\}^{m\times n}$: $A_{j,i}=+1$ si $+i\in C_j$, $-1$ si $-i\in C_j$, 0 si no; y
+$\ell_j=1-\nu_j$, $u_j=2-\nu_j$, donde $\nu_j$ es el número de literales negativos de $C_j$ (la constante de $1-x_i$ pasa a los límites).
+\item \textbf{Objetivo:} ninguno (factibilidad, $c=0$).
+\end{itemize}
+\textbf{Tamaño.} $n$ variables, $m$ restricciones dobles ($=2m$ desigualdades) y $3m$ coeficientes no nulos: lineal en la entrada.
+
+\subsection{Teorema de la formulación (1.3)}
+\begin{teorema}\label{teo:form}
+Sea $\rho:\mathbb R^n\to\{0,1\}^n$ el redondeo coordenada a coordenada. (i) Si $a$ es un certificado de $F$ en NAE-3SAT, entonces $x=a$ es una solución entera
+factible del programa. (ii) Si $x\in\{0,1\}^n$ es factible, entonces $a=\rho(x)=x$ es un certificado. Por lo tanto $F$ es «sí» si y solo si el programa es factible.
+\end{teorema}
+\begin{proof}
+Para $x\in\{0,1\}^n$ se cumple $\hat\lit(l)=\lit_x(l)$ para todo literal. (i) Si $a$ es un certificado, cada suma $s_j=\sum_k\lit_a(l_{jk})$ está entre 1 y 2 por definición;
+con $x=a$ eso es exactamente la restricción $j$. (ii) Si $x$ es entera y factible, $s_j\in\{1,2\}$ (suma de tres enteros en $\{0,1\}$, acotada por la restricción). $s_j\ge1$ da un literal verdadero;
+$s_j\le2$ da uno falso (si los tres fueran 1, $s_j=3$). Luego $x$ es un certificado. La función que lee el certificado es el redondeo: $a_i=\rho(x_i)$.
+\end{proof}
+\textbf{Sobre la tolerancia.} \texttt{milp} entrega flotantes ($0{,}9999999\ldots$). Redondeamos y \emph{verificamos con \texttt{verificador\_nae}}; si el redondeo
+no pasa el verificador, la respuesta no se acepta. Ningún valor de la instancia es grande (los coeficientes están en $\{-1,0,1\}$), así que no hay el problema de dígitos de los pares 4 y 5.
+
+\subsection{Implementación y batería (1.4)}
+\texttt{resolver\_A(F)} (\texttt{problema\_A.py}) arma $(A,\ell,u)$, llama a \texttt{scipy.optimize.milp} con \texttt{integrality=1}, \texttt{bounds=(0,1)} y devuelve el certificado
+redondeado y verificado, o \texttt{None}. Lee el estado así: \texttt{status}$=0$ (con solución verificada) $\Rightarrow$ «sí»; \texttt{status}$=2$ $\Rightarrow$ «no»;
+\emph{cualquier otro} (límite de tiempo, «Solve error») levanta \texttt{SolverError}, nunca se interpreta como «no» (hay una prueba que simula \texttt{status}$=4$). El verificador
+(\texttt{verificador\_nae}) y la fuerza bruta (\texttt{fuerza\_bruta\_nae}, $2^n$ asignaciones) son independientes del solver.
+
+\textbf{Batería.} 61 instancias con semilla ($n\in[4,14]$, $m/n\in[1{,}2;4{,}5]$): 30 «sí», 30 «no» aleatorias y la instancia «no» estructurada de abajo. Resultado: \textbf{solver y fuerza bruta coinciden en
+las 61}, todo certificado pasa el verificador y ningún estado fue distinto de 0 ó 2. Además, una prueba exhaustiva comprueba el Teorema~\ref{teo:form} directamente: para 30 fórmulas de 5 variables y 7 cláusulas,
+$\ell\le Ax\le u$ equivale a \texttt{verificador\_nae} en las 32 asignaciones.
+
+\subsection{Relajación lineal (1.5)}
+\begin{prop}\label{prop:relax}
+Para toda instancia, $x=(\tfrac12,\dots,\tfrac12)$ es factible en la relajación lineal ($x\in[0,1]^n$).
+\end{prop}
+\begin{proof}
+Con todos los $x_i=\tfrac12$, todo literal vale $\tfrac12$ y cada suma vale $\tfrac32\in[1,2]$.
+\end{proof}
+\textbf{Caso concreto.} Las cuatro cláusulas $(x_1\lor x_2\lor x_3)$, $(\neg x_1\lor x_2\lor x_3)$, $(x_1\lor\neg x_2\lor x_3)$, $(x_1\lor x_2\lor\neg x_3)$ forman una instancia «no»:
+como $\nae{}$ no distingue una asignación de su complemento, la cláusula con signos $s$ prohíbe $s$ y $\neg s$, y estas cuatro clases prohíben las $8$ asignaciones. HiGHS entero termina con estado 2 (infactible), pero
+la relajación devuelve $x=(\tfrac12,\tfrac12,0)$, factible. En la batería, la relajación fue factible en \textbf{61 de 61 instancias, incluidas las 31 «no»}, como predice la Proposición~\ref{prop:relax}.
+
+\textbf{Qué dice esto.} Con solo programación lineal la respuesta a $A$ sería siempre «sí», y eso es consistente con que, si no, tendríamos $\mathrm{P}=\mathrm{NP}$. La cota lineal es inútil en la raíz del branch and bound (no hay objetivo que acotar y el punto $\tfrac12$ nunca se descarta
+por sí solo): todo el trabajo recae en ramificar y propagar, y por eso las variables enteras son esenciales.
+
+%=====================================================================
+\section{Parte 2 --- $B$ = 3-SAT, la traducción $f$ y el regreso $h$}
+%=====================================================================
+\subsection{Definición y $B\in\mathrm{NP}$ (2.1)}
+\textbf{3-SAT.} Misma entrada que NAE-3SAT; se pide $a$ con \emph{al menos un literal verdadero} por cláusula. Certificado: $a$ ($n$ bits). \texttt{verificador\_3sat} revisa $a\in\{0,1\}^n$ y que cada suma
+de literales sea $\ge1$: $O(n+m)$ enteros. Luego $B\in\mathrm{NP}$.
+
+\subsection{La traducción $f$ (2.2)}
+\textbf{Construcción.} Dada $F$ con variables $x_1..x_n$ y cláusulas $C_j=(a_j\lor b_j\lor c_j)$, $f(F)$ tiene las variables $x_1,\dots,x_n$, una variable \emph{global} $z=x_{n+1}$ y una variable
+\emph{fresca} $y_j=x_{n+1+j}$ por cláusula, y reemplaza cada $C_j$ por dos cláusulas:
+\[ C_j'=(a_j,\;b_j,\;y_j),\qquad C_j''=(\neg y_j,\;c_j,\;z),\qquad\text{ambas con la condición }\NAE.\]
+Cada cláusula nueva tiene tres variables distintas ($a_j,b_j$ son de $F$ y distintas entre sí; $y_j$ y $z$ son nuevas), así que $f(F)$ es una instancia válida.
+La idea (Erickson \S12.13, ej. 12(a)): agregar $z$ a una cláusula da una cláusula de 4 literales $\nae{a,b,c,z}$, que se parte en dos de 3 con una variable intermedia.
+
+\textbf{Tamaño y costo.} $|f(F)|$: $n+m+1$ variables y $2m$ cláusulas ($6m$ ocurrencias de literales). En bits, de $\Theta(m\log n)$ a $\Theta(m\log(n+m))$: lineal salvo el factor logarítmico de los índices.
+Se construye en una sola pasada, $O(m)$ operaciones. No hay números grandes, solo índices. (El par no es una cadena: hay un solo eslabón.)
+
+\subsection{Corrección de $f$ (2.3)}
+\begin{lema}[simetría]\label{lem:sim}
+Si $S$ es solución de una instancia de NAE-3SAT, también lo es su complemento $\bar S=1-S$.
+\end{lema}
+\begin{proof}
+Una cláusula con al menos un 1 y al menos un 0 conserva ambos al intercambiar 0 y 1.
+\end{proof}
+\begin{lema}[del gadget]\label{lem:gadget}
+Para valores booleanos $a,b,c,z$: existe $y\in\{0,1\}$ con $\nae{a,b,y}\wedge\nae{\bar y,c,z}$ si y solo si $a,b,c,z$ \emph{no son todos iguales}.
+\end{lema}
+\begin{proof}
+($\Rightarrow$) Si $a=b=c=z=v$: la primera exige $y\neq v$; la segunda, $\bar y\ne v$, es decir $y=v$. Contradicción. ($\Leftarrow$) Supongamos que no son todos iguales.
+\emph{Caso $a\ne b$:} la primera vale con cualquier $y$; si $c\ne z$ la segunda vale con cualquier $y$, y si $c=z=v$ elegimos $y=v$ (así $\bar y\ne v$).
+\emph{Caso $a=b=v$:} elegimos $y=\bar v$ (la primera vale); la segunda es $\nae{v,c,z}$, que vale porque $c\neq v$ o $z\ne v$.
+\end{proof}
+\begin{teorema}[$f$ es correcta]\label{teo:f}
+$F$ es «sí» para 3-SAT si y solo si $f(F)$ es «sí» para NAE-3SAT.
+\end{teorema}
+\begin{proof}
+($\Rightarrow$) Sea $a$ que satisface $F$. Definimos $S$: $S_i=a_i$ para $i\le n$, $S_z=0$ y $y_j=\overline{\lit_a(a_j)\lor\lit_a(b_j)}$ (la \emph{solución cómoda} de la prueba, \texttt{solucion\_comoda}).
+Como $a$ satisface $C_j$, no son iguales $(\lit(a_j),\lit(b_j),\lit(c_j),0)$ (algún literal es 1 y $z=0$), y por el Lema~\ref{lem:gadget} esa $y_j$ (o cualquier otra que sirva) cumple las dos cláusulas $C_j',C_j''$. Luego $S$ resuelve $f(F)$.
+($\Leftarrow$) Sea $S$ solución de $f(F)$. Por el Lema~\ref{lem:sim}, $S'=S$ si $S_z=0$ y $S'=\bar S$ si $S_z=1$ también es solución, con $S'_z=0$. Sea $a=S'|_{[n]}$. Para cada $j$, $S'$ satisface $C_j'$ y $C_j''$ con $y=S'_{y_j}$, y por el Lema~\ref{lem:gadget}
+$(\lit_a(a_j),\lit_a(b_j),\lit_a(c_j),0)$ no son todos iguales; como el cuarto es $0$, alguno de los tres literales vale 1. Luego $a$ satisface $F$.
+\end{proof}
+
+\subsection{El regreso $h$ (2.4)}
+\textbf{Algoritmo.} $h(S)$: si $S_z=1$, reemplazar $S$ por $\bar S$; devolver las primeras $n$ coordenadas. Costo $O(n+m)$ (recorre $S$ una vez).
+\begin{lstlisting}[language=Python]
+def h(S, n):
+    S = list(S)
+    if S[n] == 1:                  # S[n] es z
+        S = [1 - v for v in S]     # complemento: sigue siendo solucion NAE
+    return S[:n]
+\end{lstlisting}
+\begin{teorema}[regreso para toda solución]\label{teo:h}
+Para \emph{toda} solución $S$ de $f(F)$, $h(S)$ satisface $F$.
+\end{teorema}
+\begin{proof}
+Es la segunda mitad de la prueba del Teorema~\ref{teo:f} leída como algoritmo: sea $S$ cualquier solución; $h(S)=S'|_{[n]}$ con $S'$ como allí. No se usa ninguna propiedad de $S$ salvo ser solución de $f(F)$, de modo que la prueba
+no depende de que $S$ sea la solución cómoda: el solver puede devolver cualquier punto del conjunto de soluciones.
+\end{proof}
+\begin{obs}
+La dirección ($\Rightarrow$) construye una solución con $z=0$, pero el solver devuelve otras, con $z=1$ incluso (traza 1 abajo). La clave de $h$ es el Lema~\ref{lem:sim}: sin el complemento, con $S_z=1$ las primeras $n$ coordenadas pueden no satisfacer $F$. En la instancia de la traza~1,
+$S=(1,0,0,1,\,1,\,0,1,1,1)$ es solución de $f(x)$ con $z=1$ y su recorte $(1,0,0,1)$ \emph{no} satisface la cláusula~3 ($x_2\lor\neg x_4\lor x_3=0$); $h$ la complementa y devuelve $(0,1,1,0)$, que sí satisface $x$.
+Hay 4 soluciones así entre las 20 con $z=1$. Además $h(S)=h(\bar S)$, y $h$ no es inyectiva: un mismo $a$ viene de muchas $S$ (distintos $y_j$ libres).
+\end{obs}
+
+\subsection{El viaje completo (2.5)}
+\texttt{resolver\_B(F)} $=h(\texttt{resolver\_A}(f(F)))$, y su salida pasa siempre por \texttt{verificador\_3sat} antes de aceptarse.
+\textbf{Batería:} 61 instancias de 3-SAT con semilla ($n\in[3,12]$, $m/n\in[3,9]$): 30 «sí», 30 «no» aleatorias y las ocho cláusulas con todos los patrones de signo sobre 3 variables (instancia «no» estructurada).
+La respuesta del viaje coincide con la fuerza bruta de $B$ en las 61, y toda $h(S)$ pasa el verificador de $B$.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{@{}lrrrl@{}}\toprule
+Batería & instancias & «sí» / «no» & fallos & oráculo\\\midrule
+A: solver vs.\ fuerza bruta (1.4) & 61 & 30 / 31 & 0 & \texttt{fuerza\_bruta\_nae}\\
+A: relajación factible (1.5) & 61 & 30 / 31 & -- & 61 de 61 factibles\\
+B: $h(\texttt{resolver\_A}(f(x)))$ (2.5) & 61 & 30 / 31 & 0 & \texttt{fuerza\_bruta\_3sat}\\
+$h$ sobre soluciones de una misma $f(x)$ & 22 & 1112 soluciones & 0 & verificador de 3-SAT\\
+Directo (3.1) vs.\ fuerza bruta & 61 & 30 / 31 & 0 & \texttt{fuerza\_bruta\_3sat}\\\bottomrule
+\end{tabular}
+\caption{Resumen de las baterías (\texttt{resultados/baterias.json} y \texttt{tests/}); semillas fijas en \texttt{baterias.py}.}
+\end{table}
+
+\textbf{$h$ sobre varias soluciones de una misma $f(x)$.} Para 12 instancias «sí» ($n\in[4,9]$) enumeramos hasta 40 soluciones distintas de $f(x)$ \emph{con el propio solver} (cortes no-good con objetivo aleatorio), sumamos sus complementos y la solución cómoda de la prueba;
+y en 10 instancias con $n=3$ recorrimos \emph{todas} las soluciones de $f(x)$ por fuerza bruta. En total \textbf{1112 soluciones} (236 de ellas exhaustivas): \textbf{0 fallos}. Por ejemplo, en la instancia de la traza~1, $f(x)$ tiene 40 soluciones (por fuerza bruta) y $h$ las manda exactamente
+a las 8 asignaciones que satisfacen $x$: todas lo son, y todas se alcanzan.
+
+\subsection{Dos trazas completas (2.6)}
+\textbf{Traza 1 (sí).} $x$: $n=4$, $(x_4\lor x_2\lor x_3)\wedge(\neg x_3\lor\neg x_4\lor\neg x_2)\wedge(x_2\lor\neg x_4\lor x_3)\wedge(\neg x_2\lor\neg x_1\lor x_4)$. Variables de $f(x)$: $x_5=z$, $x_6..x_9=y_1..y_4$.
+\begin{center}\small
+\begin{tabular}{@{}cll@{}}\toprule
+$j$ & $C_j'=\nae{a_j,b_j,y_j}$ & $C_j''=\nae{\neg y_j,c_j,z}$\\\midrule
+1 & $(x_4,x_2,x_6)$ & $(\neg x_6,x_3,x_5)$\\
+2 & $(\neg x_3,\neg x_4,x_7)$ & $(\neg x_7,\neg x_2,x_5)$\\
+3 & $(x_2,\neg x_4,x_8)$ & $(\neg x_8,x_3,x_5)$\\
+4 & $(\neg x_2,\neg x_1,x_9)$ & $(\neg x_9,x_4,x_5)$\\\bottomrule
+\end{tabular}\end{center}
+Estado del solver: \texttt{status}$=0$, «Optimal». Solución devuelta $S=(0,0,1,0,\,1,\,1,1,1,0)$ en el orden $x_1..x_9$ (con $z=x_5=1$). Se verifica con \texttt{verificador\_nae}: las 8 cláusulas tienen un 1 y un 0.
+Como $S_z=1$, $h$ complementa: $\bar S=(1,1,0,1,0,0,0,0,1)$ y $h(S)=(1,1,0,1)$. Verificación en 3-SAT: $C_1$: $x_4=1$; $C_2$: $\neg x_3=1$; $C_3$: $x_2=1$; $C_4$: $x_4=1$. ¡Satisface $x$! (Esta es una de las soluciones
+que la prueba de ($\Rightarrow$) \emph{no} construye: tiene $z=1$.)
+
+\textbf{Traza 2 (no).} $x'$: las 8 cláusulas con todos los patrones de signo sobre $x_1,x_2,x_3$ (insatisfacible). $f(x')$ tiene $3+8+1=12$ variables y 16 cláusulas. El solver termina con
+\texttt{status}$=2$, «The problem is infeasible. (HiGHS Status 8)», 0 nodos. Como la reducción es correcta en las dos direcciones (Teorema~\ref{teo:f}), $x'$ es «no», lo que coincide con la fuerza bruta.
+
+%=====================================================================
+\section{Parte 3 --- ¿Vale la pena el desvío?}
+%=====================================================================
+\input{parte3.tex}
+
+%=====================================================================
+\section{Reproducibilidad, fuentes y declaración de uso de IA}
+%=====================================================================
+\textbf{Reproducibilidad.} Todo el código está en \texttt{codigo/} (README, \texttt{requirements.txt} con versiones fijas). Un comando corre pruebas, baterías y experimento: \texttt{python run\_all.py}
+(\texttt{--rapido} para una versión de un minuto). Los generadores usan \texttt{random.Random(semilla)}. Entorno de los resultados: \input{entorno.tex}.
+El único solver es \texttt{scipy.optimize.milp} (HiGHS); ni A ni B se resuelven con un SAT solver ni con otra biblioteca que resuelva esos problemas; la fuerza bruta es solo un oráculo en instancias pequeñas.
+
+\textbf{Fuentes.} Erickson, \emph{Algorithms} (2019), cap.~12 (\S12.13 y ej.~12(a)); Dasgupta, Papadimitriou y Vazirani, \emph{Algorithms}, \S8.2 (reducciones como dos algoritmos);
+Cormen et~al., \emph{Introduction to Algorithms}, 4.ª ed., cap.~29 y \S34.5; Kleinberg y Tardos, \emph{Algorithm Design}, cap.~8; documentación de \texttt{scipy.optimize.milp} y de HiGHS.
+
+\textbf{Uso de IA generativa.} Se usó Claude (Anthropic, vía Claude Code) como asistente para redactar este informe, el código Python y la presentación a partir del enunciado y de nuestra elección del par.
+Los resultados citados (baterías y experimento) provienen de ejecuciones reales del código incluido, no de texto generado. Esta declaración debe ajustarse al formato de la Rúbrica de uso de IA del D2L antes de entregar.
+
+\end{document}

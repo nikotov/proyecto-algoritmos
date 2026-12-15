@@ -1,0 +1,2 @@
+titulo=El desvío es correcto… pero no se paga solo
+obs=≈3,4× más lento y resuelve menos (32/50 frente a 41/50 en 20 s).

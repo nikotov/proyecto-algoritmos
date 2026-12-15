@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3-SAT → NAE-3SAT · Ida y vuelta con programación entera</title>
+<style>
+:root{
+  --bg:#0e1424; --panel:#161e36; --panel2:#1d2745; --ink:#eef2ff; --mut:#9aa6c8;
+  --blue:#4f9cff; --orange:#ff9f43; --green:#3ddc97; --red:#ff5d73; --gray:#5b668a;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#05080f;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+#viewport{position:fixed;inset:0;overflow:hidden}
+#stage{width:1280px;height:720px;position:absolute;left:50%;top:50%;margin:-360px 0 0 -640px;background:radial-gradient(1100px 600px at 15% 0%,#1b2650 0%,var(--bg) 60%);
+  transform-origin:center center;overflow:hidden;border-radius:6px}
+.slide{position:absolute;inset:0;display:none;padding:54px 72px}
+.slide.active{display:block}
+h1{font-size:54px;line-height:1.08;letter-spacing:-.02em;font-weight:750}
+h2{font-size:38px;letter-spacing:-.01em;font-weight:720;margin-bottom:6px}
+.kicker{font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);font-weight:650;margin-bottom:10px}
+p,li{font-size:22px;line-height:1.38;color:#d6ddf5}
+.mut{color:var(--mut)} .small{font-size:17px}
+b,.hl{color:#fff} .o{color:var(--orange)} .b{color:var(--blue)} .g{color:var(--green)} .r{color:var(--red)}
+code,.mono{font-family:var(--mono)}
+.who{position:absolute;right:72px;top:30px;font-size:14px;color:var(--mut);border:1px solid #2c3963;border-radius:99px;padding:4px 12px}
+.who i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--blue)}
+.who.j i{background:var(--orange)}
+
+/* chips y cajas que se transforman */
+.chip{display:inline-grid;place-items:center;min-width:64px;height:64px;padding:0 16px;border-radius:32px;font-weight:700;font-size:26px;
+  background:var(--panel2);border:2px solid #34437a;color:var(--ink);font-family:var(--mono)}
+.chip.B{background:#173a66;border-color:var(--blue)} .chip.A{background:#5a3a14;border-color:var(--orange)}
+.chip.on{background:var(--orange);border-color:#ffc88a;color:#2a1600}
+.chip.off{background:#0b1022;border-color:#3b4a86;color:#9fb0ee}
+.chip.half{background:#2a3358;border-color:#6e7cb4;color:#cdd6ff}
+.chip.good{background:#12402f;border-color:var(--green)} .chip.bad{background:#4a1822;border-color:var(--red)}
+.box{background:var(--panel);border:1.5px solid #2c3963;border-radius:18px;padding:18px 22px}
+.row{display:flex;align-items:center;gap:14px}
+.abs{position:absolute}
+.arrow{color:var(--mut);font-size:34px}
+.big{font-size:84px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.pill{display:inline-block;border-radius:99px;padding:3px 14px;font-size:17px;border:1.5px solid #34437a;color:var(--mut)}
+.thm{border-left:5px solid var(--green);padding:6px 0 6px 18px;background:linear-gradient(90deg,#10301f55,transparent)}
+.thm.bad{border-color:var(--red);background:linear-gradient(90deg,#3a121b55,transparent)}
+.bit{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;font-family:var(--mono);font-size:26px;font-weight:700;border:2px solid #34437a}
+.bit.one{background:var(--orange);color:#2a1600;border-color:#ffc88a} .bit.zero{background:#0b1022;color:#9fb0ee}
+.bit.aux{border-style:dashed}
+.lbl{font-size:15px;color:var(--mut);font-family:var(--mono);text-align:center}
+table{border-collapse:collapse;font-size:19px}
+td,th{padding:5px 12px;border-bottom:1px solid #2a365f;text-align:left}
+th{color:var(--mut);font-weight:600}
+.kpi{display:flex;flex-direction:column;gap:2px}
+.kpi .v{font-size:76px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.kpi .t{font-size:18px;color:var(--mut)}
+/* gráficas */
+.plot{position:absolute;left:150px;top:150px;width:1000px;height:360px;border-left:2px solid #3a4777;border-bottom:2px solid #3a4777}
+.bar{position:absolute;bottom:0;width:30px;border-radius:7px 7px 0 0}
+.bar.d{background:var(--blue)} .bar.r{background:var(--orange)}
+.bar.to{background-image:repeating-linear-gradient(45deg,#ffffff33 0 6px,transparent 6px 12px)}
+.tick{position:absolute;bottom:-34px;font-size:17px;color:var(--mut);transform:translateX(-50%);font-family:var(--mono)}
+.ylab{position:absolute;left:-12px;font-size:15px;color:var(--mut);transform:translate(-100%,50%);font-family:var(--mono)}
+.gridl{position:absolute;left:0;right:0;border-top:1px dashed #2a365f}
+.legend{position:absolute;right:72px;top:96px;display:flex;gap:22px;font-size:18px}
+.legend i{display:inline-block;width:16px;height:16px;border-radius:4px;margin-right:8px;vertical-align:-2px}
+/* UI */
+#bar{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--blue),var(--orange));width:0;transition:width .5s}
+#count{position:absolute;right:20px;bottom:14px;font-size:14px;color:var(--mut);font-family:var(--mono);z-index:5}
+#help{position:absolute;left:20px;bottom:14px;font-size:13px;color:#566187;z-index:5}
+#notes{position:absolute;left:0;right:0;bottom:0;background:#0a0f1ee8;border-top:1px solid #2c3963;padding:16px 72px 22px;font-size:19px;line-height:1.45;color:#dbe3ff;display:none;z-index:9}
+#notes.show{display:block}
+#notes small{display:block;color:var(--mut);margin-bottom:4px;font-family:var(--mono)}
+/* ===== morphs (View Transitions) ===== */
+[data-morph]{view-transition-name:none}
+.slide.active [data-morph]{view-transition-name:var(--vt)}
+::view-transition-group(*){animation-duration:.85s;animation-timing-function:cubic-bezier(.65,0,.25,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.5s}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.slide.active .rise{animation:fadein .6s .35s both}
+.slide.active .rise2{animation:fadein .6s .6s both}
+.slide.active .rise3{animation:fadein .6s .85s both}
+.fallback .slide.active{animation:fadein .5s both}
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<!-- 1 · TESIS -->
+<section class="slide" data-who="n">
+  <div class="who"><i></i>Nicolás</div>
+  <div class="kicker">CMP-4007 · Proyecto final · Par 12</div>
+  <h1 style="margin-top:38px;max-width:1000px">Resolver 3-SAT con un solver<br>de <span class="o">NAE-3SAT</span>: una variable extra<br>y cada cláusula en dos</h1>
+  <div class="row" style="position:absolute;left:72px;top:430px;gap:26px">
+    <span class="chip B" data-morph="B" style="height:78px;font-size:32px;padding:0 30px;border-radius:40px">B = 3-SAT</span>
+    <span class="arrow" data-morph="f-arrow" style="font-size:44px">⟶</span>
+    <span class="chip A" data-morph="A" style="height:78px;font-size:32px;padding:0 30px;border-radius:40px">A = NAE-3SAT</span>
+  </div>
+  <p class="rise2 mut" style="position:absolute;left:72px;top:560px;font-size:21px">Nicolás Tovar · Joshua Reinoso — la reducción son dos algoritmos, <i>f</i> y <i>h</i>, y las dos se demuestran.</p>
+</section>
+
+<!-- 2 · EL VIAJE -->
+<section class="slide" data-who="n">
+  <div class="who"><i></i>Nicolás</div>
+  <div class="kicker">El viaje de ida y vuelta</div>
+  <h2>Tres piezas que escribimos y demostramos</h2>
+  <div class="row" style="position:absolute;left:72px;top:210px;gap:18px">
+    <span class="chip B" data-morph="B" style="height:78px;font-size:26px;padding:0 24px;border-radius:40px">x · 3-SAT</span>
+    <span class="arrow" data-morph="f-arrow">⟶</span>
+    <span class="chip A" data-morph="A" style="height:78px;font-size:26px;padding:0 24px;border-radius:40px">f(x) · NAE-3SAT</span>
+    <span class="arrow">⟶</span>
+    <span class="chip rise" style="height:78px;font-size:26px;padding:0 24px;border-radius:40px;background:#262b3a;border-color:#6a7390">S · HiGHS</span>
+    <span class="arrow rise2">⟶</span>
+    <span class="chip good rise2" style="height:78px;font-size:26px;padding:0 24px;border-radius:40px">h(S)</span>
+  </div>
+  <div class="row rise3" style="position:absolute;left:72px;top:340px;gap:20px;align-items:stretch">
+    <div class="box" style="width:360px"><b class="b">f</b> traduce<p class="small mut">3-SAT → NAE-3SAT en tiempo lineal: <b>n+m+1</b> variables, <b>2m</b> cláusulas.</p></div>
+    <div class="box" style="width:360px"><b class="o">programa entero</b><p class="small mut">n binarias, m restricciones dobles. Lo único que resuelve el solver. Se verifica siempre.</p></div>
+    <div class="box" style="width:360px"><b class="g">h</b> regresa<p class="small mut">para <b>toda</b> solución <i>S</i> de f(x), h(S) satisface x.</p></div>
+  </div>
+  <p class="rise3 mut" style="position:absolute;left:72px;top:540px;font-size:20px">Regla del curso: el solver no se cree. Redondear, verificar en enteros, y leer el estado: <span class="mono g">0 = solución</span>, <span class="mono r">2 = infactible</span>; cualquier otro NO es un «no».</p>
+</section>
+
+<!-- 3 · A = NAE-3SAT -->
+<section class="slide" data-who="n">
+  <div class="who"><i></i>Nicolás</div>
+  <div class="kicker">Parte 1 · el problema A</div>
+  <h2>NAE-3SAT: «no todos iguales»</h2>
+  <p style="max-width:900px">Cada cláusula necesita <b class="o">al menos un literal verdadero</b> <i>y</i> <b>al menos uno falso</b>. Toca los círculos.</p>
+  <div class="box" style="position:absolute;left:72px;top:260px;width:620px;height:170px">
+    <div class="row" style="gap:22px;margin-top:10px">
+      <span class="mono mut" style="font-size:26px">NAE(</span>
+      <span class="chip on tog" data-morph="l1" id="t1">ℓ₁</span>
+      <span class="chip on tog" data-morph="l2" id="t2">ℓ₂</span>
+      <span class="chip off tog" data-morph="l3" id="t3">ℓ₃</span>
+      <span class="mono mut" style="font-size:26px">)</span>
+      <span id="naeok" class="pill" style="margin-left:auto;color:var(--green);border-color:var(--green)">✓ cumple</span>
+    </div>
+    <p class="mono mut small" style="margin-top:16px">suma = <b id="naesum" class="o">2</b> &nbsp;→&nbsp; debe estar en {1, 2}</p>
+  </div>
+  <div class="rise2" style="position:absolute;left:760px;top:250px;width:450px">
+    <div class="thm"><p><b>A ∈ NP.</b> Certificado: la asignación (n bits). Verificador: m sumas de 3 enteros, O(n+m), sin solver.</p></div>
+    <p class="mut small" style="margin-top:16px">Simetría clave: si <i>S</i> es solución, su complemento <i>S̄</i> también.</p>
+  </div>
+</section>
+
+<!-- 4 · FORMULACION -->
+<section class="slide" data-who="n">
+  <div class="who"><i></i>Nicolás</div>
+  <div class="kicker">Parte 1 · formulación y teorema</div>
+  <h2>Un programa entero de factibilidad</h2>
+  <div class="box" style="position:absolute;left:72px;top:150px;width:1136px;height:150px">
+    <div class="row" style="gap:16px;margin-top:18px;font-size:34px">
+      <span class="mono" style="font-size:36px">1 ≤</span>
+      <span class="chip on" data-morph="l1">ℓ₁</span><span class="mono">+</span>
+      <span class="chip on" data-morph="l2">ℓ₂</span><span class="mono">+</span>
+      <span class="chip off" data-morph="l3">ℓ₃</span>
+      <span class="mono" style="font-size:36px">≤ 2</span>
+      <span class="mut small" style="margin-left:24px">ℓ = xᵢ si el literal es +i;&nbsp; 1 − xᵢ si es −i</span>
+    </div>
+  </div>
+  <div class="row rise" style="position:absolute;left:72px;top:330px;gap:56px">
+    <div class="kpi"><span class="v b">n</span><span class="t">variables binarias xᵢ ∈ {0,1}</span></div>
+    <div class="kpi"><span class="v o">m</span><span class="t">restricciones dobles (2m desigualdades)</span></div>
+    <div class="kpi"><span class="v g">0</span><span class="t">objetivo: es factibilidad</span></div>
+  </div>
+  <div class="thm rise2" style="position:absolute;left:72px;top:500px;width:1136px">
+    <p><b>Teorema.</b> a es certificado de NAE-3SAT ⇔ x = a es factible y entero. Lectura del certificado: <span class="mono">aᵢ = round(xᵢ)</span>. Las dos direcciones son directas: con xᵢ ∈ {0,1}, ℓ vale el valor del literal; suma ≥ 1 ⇒ uno verdadero, suma ≤ 2 ⇒ uno falso.</p>
+  </div>
+</section>
+
+<!-- 5 · RELAJACION -->
+<section class="slide" data-who="n">
+  <div class="who"><i></i>Nicolás</div>
+  <div class="kicker">Parte 1 · relajación lineal</div>
+  <h2>La relajación siempre dice «sí»</h2>
+  <div class="box" style="position:absolute;left:72px;top:150px;width:1136px;height:150px">
+    <div class="row" style="gap:16px;margin-top:18px">
+      <span class="mono" style="font-size:36px">1 ≤</span>
+      <span class="chip half" data-morph="l1">½</span><span class="mono">+</span>
+      <span class="chip half" data-morph="l2">½</span><span class="mono">+</span>
+      <span class="chip half" data-morph="l3">½</span>
+      <span class="mono" style="font-size:36px">= 3/2 ≤ 2</span>
+      <span class="pill" style="margin-left:24px;color:var(--green);border-color:var(--green)">x = (½,…,½) factible</span>
+    </div>
+  </div>
+  <div class="rise" style="position:absolute;left:72px;top:330px;width:560px">
+    <p><b>Instancia «no»:</b> cuatro cláusulas sobre x₁,x₂,x₃ que prohíben las 8 asignaciones (NAE no distingue S de S̄).</p>
+    <p class="mono small mut" style="margin-top:12px">(1 2 3)(¬1 2 3)(1 ¬2 3)(1 2 ¬3)</p>
+  </div>
+  <div class="rise2" style="position:absolute;left:690px;top:330px;width:520px;display:flex;flex-direction:column;gap:14px">
+    <div class="box row"><span class="chip bad" style="min-width:150px">entero</span><span>estado <b class="mono r">2</b> · infactible</span></div>
+    <div class="box row"><span class="chip good" style="min-width:150px">relajación</span><span>factible: <span class="mono">(½, ½, 0)</span></span></div>
+    <p class="small mut">En la batería: <b class="g">61/61</b> relajaciones factibles, incluidas las <b>31 «no»</b>. La cota lineal no decide nada: lo hace el branch and bound.</p>
+  </div>
+</section>
+
+<!-- 6 · f paso 1 -->
+<section class="slide" data-who="j">
+  <div class="who j"><i></i>Joshua</div>
+  <div class="kicker">Parte 2 · la traducción f</div>
+  <h2>Una cláusula de 3-SAT…</h2>
+  <div class="box" style="position:absolute;left:72px;top:200px;width:1136px;height:200px" data-morph="card1">
+    <div class="row" style="gap:20px;margin-top:40px;justify-content:center">
+      <span class="mono mut" style="font-size:34px">(</span>
+      <span class="chip B" data-morph="ca" style="height:80px;font-size:34px;min-width:80px">a</span><span class="mono mut" style="font-size:34px">∨</span>
+      <span class="chip B" data-morph="cb" style="height:80px;font-size:34px;min-width:80px">b</span><span class="mono mut" style="font-size:34px">∨</span>
+      <span class="chip B" data-morph="cc" style="height:80px;font-size:34px;min-width:80px">c</span>
+      <span class="mono mut" style="font-size:34px">)</span>
+    </div>
+  </div>
+  <p class="rise" style="position:absolute;left:72px;top:450px;font-size:26px">pide <b class="b">al menos un literal verdadero</b>.&nbsp; En NAE, además, no puede haber <i>todos</i> verdaderos.</p>
+  <p class="rise2 mut" style="position:absolute;left:72px;top:520px">Idea: una variable global <span class="o mono">z</span> que valga 0 «fabrica» el literal falso que NAE exige.</p>
+</section>
+
+<!-- 7 · f paso 2 -->
+<section class="slide" data-who="j">
+  <div class="who j"><i></i>Joshua</div>
+  <div class="kicker">Parte 2 · la traducción f</div>
+  <h2>…se vuelve una cláusula NAE de 4 literales</h2>
+  <div class="box" style="position:absolute;left:72px;top:200px;width:1136px;height:200px" data-morph="card1">
+    <div class="row" style="gap:20px;margin-top:40px;justify-content:center">
+      <span class="mono o" style="font-size:34px">NAE(</span>
+      <span class="chip A" data-morph="ca" style="height:80px;font-size:34px;min-width:80px">a</span>
+      <span class="chip A" data-morph="cb" style="height:80px;font-size:34px;min-width:80px">b</span>
+      <span class="chip A" data-morph="cc" style="height:80px;font-size:34px;min-width:80px">c</span>
+      <span class="chip on" data-morph="cz" style="height:80px;font-size:34px;min-width:80px">z</span>
+      <span class="mono o" style="font-size:34px">)</span>
+    </div>
+  </div>
+  <p class="rise" style="position:absolute;left:72px;top:450px;font-size:26px">Con <span class="mono o">z = 0</span>: NAE(a,b,c,0) ⇔ <b>a ∨ b ∨ c</b>.</p>
+  <p class="rise2 mut" style="position:absolute;left:72px;top:520px">Pero A solo admite cláusulas de 3. Hay que partirla sin perder nada.</p>
+</section>
+
+<!-- 8 · f paso 3 -->
+<section class="slide" data-who="j">
+  <div class="who j"><i></i>Joshua</div>
+  <div class="kicker">Parte 2 · la traducción f</div>
+  <h2>…y se parte en dos con una variable fresca y</h2>
+  <div class="box" style="position:absolute;left:72px;top:200px;width:545px;height:200px" data-morph="card1">
+    <div class="row" style="gap:14px;margin-top:40px;justify-content:center">
+      <span class="mono o" style="font-size:28px">NAE(</span>
+      <span class="chip A" data-morph="ca" style="height:80px;font-size:34px;min-width:80px">a</span>
+      <span class="chip A" data-morph="cb" style="height:80px;font-size:34px;min-width:80px">b</span>
+      <span class="chip on rise2" style="height:80px;font-size:34px;min-width:80px;background:#3a4a8a;border-color:var(--blue);color:#fff">y</span>
+      <span class="mono o" style="font-size:28px">)</span>
+    </div>
+  </div>
+  <div class="box" style="position:absolute;left:663px;top:200px;width:545px;height:200px" data-morph="card2">
+    <div class="row" style="gap:14px;margin-top:40px;justify-content:center">
+      <span class="mono o" style="font-size:28px">NAE(</span>
+      <span class="chip rise2" style="height:80px;font-size:34px;min-width:80px;background:#3a4a8a;border-color:var(--blue);color:#fff">¬y</span>
+      <span class="chip A" data-morph="cc" style="height:80px;font-size:34px;min-width:80px">c</span>
+      <span class="chip on" data-morph="cz" style="height:80px;font-size:34px;min-width:80px">z</span>
+      <span class="mono o" style="font-size:28px">)</span>
+    </div>
+  </div>
+  <p class="rise3" style="position:absolute;left:72px;top:450px;font-size:26px">C = (a∨b∨c) &nbsp;⟼&nbsp; <span class="o">NAE(a,b,y)</span> ∧ <span class="o">NAE(¬y,c,z)</span></p>
+  <p class="rise3 mut" style="position:absolute;left:72px;top:515px">Resultado: <b>n + m + 1</b> variables, <b>2m</b> cláusulas, tiempo O(m). Sin números grandes.</p>
+</section>
+
+<!-- 9 · lema -->
+<section class="slide" data-who="j">
+  <div class="who j"><i></i>Joshua</div>
+  <div class="kicker">Parte 2 · corrección de f</div>
+  <h2>Lema del gadget — pruébalo tú</h2>
+  <p>∃ y con NAE(a,b,y) ∧ NAE(¬y,c,z) &nbsp;⇔&nbsp; a, b, c, z <b>no son todos iguales</b>.</p>
+  <div class="box" style="position:absolute;left:72px;top:230px;width:640px;height:200px">
+    <div class="row" style="gap:18px;margin-top:6px">
+      <span class="chip on gt" id="g1">a</span><span class="chip on gt" id="g2">b</span>
+      <span class="chip off gt" id="g3">c</span><span class="chip off gt" id="g4">z</span>
+      <span class="mut" style="margin-left:14px">toca para cambiar</span>
+    </div>
+    <p id="gres" class="mono small" style="margin-top:22px;line-height:1.7"></p>
+  </div>
+  <div class="rise" style="position:absolute;left:760px;top:226px;width:450px">
+    <div class="thm"><p><b>f es correcta.</b></p>
+      <p class="small"><b class="o">⇒</b> a satisface x: z=0 y y = ¬(a∨b).</p>
+      <p class="small"><b class="o">⇐</b> S solución; si z=1 se complementa (simetría); con z=0 el lema da «a∨b∨c».</p></div>
+  </div>
+  <p class="rise2 mut" style="position:absolute;left:72px;top:470px;font-size:20px">Prueba (⇒): si a=b=c=z=v, la primera cláusula exige y≠v y la segunda y=v. Imposible.<br>(⇐): si a≠b cualquier y sirve para la primera; si a=b=v tomamos y=¬v y la segunda es NAE(v,c,z).</p>
+</section>
+
+<!-- 10 · h (S) -->
+<section class="slide" data-who="j">
+  <div class="who j"><i></i>Joshua</div>
+  <div class="kicker">Parte 2 · el regreso h</div>
+  <h2>Lo que devuelve el solver: S, con z = 1</h2>
+  <div id="strip1" style="position:absolute;left:72px;top:230px"></div>
+  <p class="rise" style="position:absolute;left:72px;top:380px;font-size:24px">Solución verificada de f(x) (instancia de la traza, n = 4). Pero <b class="o">z = 1</b>: no es la solución «cómoda» de la prueba.</p>
+  <p class="rise2 mut" style="position:absolute;left:72px;top:450px">Recortar S a las 4 primeras posiciones, (1,0,0,1), <b class="r">no</b> satisface x. Hay 4 soluciones así entre las 20 con z = 1.</p>
+</section>
+
+<!-- 11 · h (complemento) -->
+<section class="slide" data-who="j">
+  <div class="who j"><i></i>Joshua</div>
+  <div class="kicker">Parte 2 · el regreso h</div>
+  <h2>Si z = 1, complementamos: S̄ también es solución</h2>
+  <div id="strip2" style="position:absolute;left:72px;top:230px"></div>
+  <p class="rise" style="position:absolute;left:72px;top:380px;font-size:24px">NAE no distingue una asignación de su complemento, así que S̄ cumple las mismas 8 cláusulas, y ahora <b class="o">z = 0</b>.</p>
+</section>
+
+<!-- 12 · h (recorte) -->
+<section class="slide" data-who="j">
+  <div class="who j"><i></i>Joshua</div>
+  <div class="kicker">Parte 2 · el regreso h</div>
+  <h2>h(S) = las n primeras posiciones de S̄</h2>
+  <div id="strip3" style="position:absolute;left:72px;top:230px"></div>
+  <div class="thm rise2" style="position:absolute;left:72px;top:400px;width:1136px">
+    <p><b>Teorema.</b> Para <b>toda</b> solución S de f(x), h(S) satisface x. La prueba no usa nada de S salvo ser solución: no depende de la solución que construye la demostración.</p>
+  </div>
+  <p class="rise3 mut" style="position:absolute;left:72px;top:520px">(0,1,1,0) ✓ &nbsp;·&nbsp; C₁: x₂ &nbsp; C₂: ¬x₄ &nbsp; C₃: x₂ &nbsp; C₄: ¬x₁</p>
+</section>
+
+<!-- 13 · evidencia -->
+<section class="slide" data-who="j">
+  <div class="who j"><i></i>Joshua</div>
+  <div class="kicker">Evidencia (no es demostración) — todo con semilla y verificador propio</div>
+  <h2>Las pruebas escritas se acompañan de baterías</h2>
+  <div class="row" style="position:absolute;left:72px;top:210px;gap:60px">
+    <div class="kpi"><span class="v g">61/61</span><span class="t">instancias de A (30 sí, 31 no)<br>solver = fuerza bruta</span></div>
+    <div class="kpi"><span class="v g">61/61</span><span class="t">viaje completo de B<br>h(resolver_A(f(x))) = fuerza bruta</span></div>
+    <div class="kpi"><span class="v o">1112</span><span class="t">soluciones de f(x) por h<br>(236 exhaustivas) · 0 fallos</span></div>
+  </div>
+  <div class="box rise2" style="position:absolute;left:72px;top:440px;width:1136px">
+    <p class="small"><b>Traza «no»:</b> 8 patrones de signo sobre x₁,x₂,x₃ → f(x) con 12 variables y 16 cláusulas → HiGHS: <span class="mono r">status 2 · infeasible · 0 nodos</span>. Coincide con la fuerza bruta.<br>
+    <b>Traza «sí»:</b> f(x) con 9 variables y 8 cláusulas; S verificado como NAE; h(S) = (1,1,0,1) pasa el verificador de 3-SAT.</p>
+  </div>
+</section>
+
+<!-- 14 · experimento: tiempos -->
+<section class="slide" data-who="n">
+  <div class="who"><i></i>Nicolás</div>
+  <div class="kicker">Parte 3 · ¿vale la pena el desvío?</div>
+  <h2>Tiempo del solver · mediana de 5</h2>
+  <div class="legend"><span><i style="background:var(--blue)"></i>directo: 3-SAT como ILP</span><span><i style="background:var(--orange)"></i>desvío: f → NAE ILP → h</span></div>
+  <div class="plot" id="plotT"></div>
+  <p class="mut small" style="position:absolute;left:72px;top:640px">m = 4,26·n (zona difícil), límite __LIMITE__ s, escala log. Barras rayadas: la mediana alcanzó el límite. Eje x: n variables de 3-SAT.</p>
+</section>
+
+<!-- 15 · experimento: resueltas -->
+<section class="slide" data-who="n">
+  <div class="who"><i></i>Nicolás</div>
+  <div class="kicker">Parte 3 · ¿vale la pena el desvío?</div>
+  <h2>Fracción de instancias resueltas en el límite</h2>
+  <div class="legend"><span><i style="background:var(--blue)"></i>directo</span><span><i style="background:var(--orange)"></i>desvío</span></div>
+  <div class="plot" id="plotF"></div>
+  <p class="mut small" style="position:absolute;left:72px;top:640px">Pareado: de 32 instancias resueltas por ambos, el directo ganó en <b>28</b> (razón mediana <b>3,4×</b>). 41/50 resueltas frente a 32/50. Los dos caminos coinciden siempre que ambos terminan.</p>
+</section>
+
+<!-- 16 · conclusion -->
+<section class="slide" data-who="n">
+  <div class="who"><i></i>Nicolás</div>
+  <div class="kicker">Conclusión</div>
+  <h2>__CONCLUSION__</h2>
+  <div class="row" style="position:absolute;left:72px;top:250px;gap:24px;align-items:stretch">
+    <div class="box" style="width:360px"><b class="g">Qué se sostiene</b><p class="small mut">f y h demostradas para toda solución; A y B verificados contra fuerza bruta; el desvío es correcto pero __OBS__</p></div>
+    <div class="box" style="width:360px"><b class="o">Qué no dice</b><p class="small mut">Solo 3-SAT aleatorio con m = 4,26n, 5 instancias por tamaño, una máquina, un solver (HiGHS). Con otra familia o solver puede cambiar.</p></div>
+    <div class="box" style="width:360px"><b class="b">Alternativa</b><p class="small mut">Fijar z = 0 rompe la simetría S ↔ S̄ de NAE: hipótesis a probar, no medida aquí.</p></div>
+  </div>
+  <div class="box rise2" style="position:absolute;left:72px;top:500px;width:1136px">
+    <p class="mono small"><span class="mut">$</span> python demo.py --cnf nueva.cnf &nbsp;&nbsp;<span class="mut"># f(x) → milp → S → h(S) → verificador de 3-SAT</span></p>
+  </div>
+</section>
+
+<div id="bar"></div><div id="count"></div><div id="help">← → navegar · N notas · F pantalla completa</div>
+<div id="notes"></div>
+</div></div>
+
+<script>
+const DATA = /*DATA*/[];
+const NOTES = [
+ "NICOLÁS · 0:00–0:45. Tesis: resolvemos 3-SAT usando un solver de NAE-3SAT. La reducción son dos algoritmos, f y h; probamos las dos.",
+ "NICOLÁS · 0:45–1:30. Recorrido: f, programa entero, h. El solver es lo único que no escribimos y nunca se le cree: se redondea y se verifica; estado 0 = solución, 2 = infactible, otro ≠ «no».",
+ "NICOLÁS · 1:30–2:15. NAE-3SAT: al menos un verdadero y uno falso. Está en NP. Muestra la simetría del complemento: la usaremos en h.",
+ "NICOLÁS · 2:15–3:15. Formulación: n binarias, m restricciones dobles, sin objetivo. Teorema en dos direcciones; el certificado se lee redondeando.",
+ "NICOLÁS · 3:15–4:00. Relajación: x=½ siempre es factible, así que LP siempre dice sí. Instancia «no» de 4 cláusulas. Solo con LP, nada.",
+ "JOSHUA · 4:00–4:30. Construcción de f, paso 1: la cláusula de 3-SAT. Idea: z=0 fabrica el literal falso.",
+ "JOSHUA · 4:30–5:00. Paso 2: NAE de 4 literales; con z=0 equivale a la cláusula original.",
+ "JOSHUA · 5:00–5:40. Paso 3: se parte en dos con una variable fresca y. Tamaño n+m+1 variables, 2m cláusulas, O(m).",
+ "JOSHUA · 5:40–6:40. Lema del gadget (interactivo). Ida: z=0, y=¬(a∨b). Vuelta: complemento si z=1, luego el lema.",
+ "JOSHUA · 6:40–7:10. Lo que devuelve el solver puede tener z=1; el recorte directo falla (4 de 20 soluciones con z=1).",
+ "JOSHUA · 7:10–7:40. h complementa si z=1. Es válido por simetría.",
+ "JOSHUA · 7:40–8:10. h = primeras n posiciones. Teorema: para TODA solución S de f(x).",
+ "JOSHUA · 8:10–8:40. Evidencia: 61/61, 61/61, 1112 soluciones. Las dos trazas están en el informe. Es evidencia; la prueba está escrita.",
+ "NICOLÁS · 8:40–9:20. Hipótesis previa: el directo es más rápido (menos variables y restricciones). Resultado: mostrar la gráfica de tiempos.",
+ "NICOLÁS · 9:20–9:40. Fracción resuelta por tamaño; hasta dónde llega cada camino.",
+ "AMBOS · 9:40–10:00. Conclusión, límites del experimento, y pasamos a la demostración en vivo con demo.py."
+];
+
+const slides=[...document.querySelectorAll('.slide')];
+const stage=document.getElementById('stage');
+let cur=0;
+
+/* --- escala del escenario --- */
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);stage.style.transform=`scale(${s})`;}
+addEventListener('resize',fit);fit();
+
+/* --- nombres de morph únicos por elemento --- */
+document.querySelectorAll('[data-morph]').forEach(el=>el.style.setProperty('--vt',el.dataset.morph));
+
+/* --- tiras de bits (slides 10–12), mismas claves = morph --- */
+const VARS=['x₁','x₂','x₃','x₄','z','y₁','y₂','y₃','y₄'];
+const S1=[1,0,0,1,1,0,1,1,1];
+function strip(id,bits,mode){
+  const el=document.getElementById(id);el.innerHTML='';
+  const w=document.createElement('div');w.className='row';w.style.gap='10px';
+  bits.forEach((v,i)=>{
+    const c=document.createElement('div');
+    c.style.cssText='display:flex;flex-direction:column;gap:6px;align-items:center';
+    const b=document.createElement('div');
+    b.className='bit '+(v?'one':'zero')+(i>=5?' aux':'');
+    b.textContent=v;b.dataset.morph='bit'+i;b.style.setProperty('--vt','bit'+i);
+    if(mode==='cut'&&i>=4){b.style.opacity='.18';b.style.transform='scale(.8)'}
+    const l=document.createElement('div');l.className='lbl';l.textContent=VARS[i];
+    if(i===4){l.style.color='var(--orange)';l.style.fontWeight='700'}
+    c.append(b,l);w.append(c);
+  });
+  el.append(w);
+}
+strip('strip1',S1,'');
+strip('strip2',S1.map(v=>1-v),'');
+strip('strip3',S1.map(v=>1-v),'cut');
+
+/* --- interacción: círculos NAE (slide 3) --- */
+const tg=[...document.querySelectorAll('.tog')];
+function upd(){
+  const s=tg.filter(e=>e.classList.contains('on')).length;
+  document.getElementById('naesum').textContent=s;
+  const ok=s>=1&&s<=2,e=document.getElementById('naeok');
+  e.textContent=ok?'✓ cumple':'✗ no cumple';e.style.color=ok?'var(--green)':'var(--red)';e.style.borderColor=ok?'var(--green)':'var(--red)';
+}
+tg.forEach(e=>e.addEventListener('click',()=>{e.classList.toggle('on');e.classList.toggle('off');upd()}));upd();
+
+/* --- interacción: lema del gadget (slide 9) --- */
+const gt=[...document.querySelectorAll('.gt')];
+const nae=(p,q,r)=>{const s=p+q+r;return s>=1&&s<=2};
+function gad(){
+  const [a,b,c,z]=gt.map(e=>e.classList.contains('on')?1:0);
+  const ys=[0,1].filter(y=>nae(a,b,y)&&nae(1-y,c,z));
+  const todos=(a===b&&b===c&&c===z);
+  document.getElementById('gres').innerHTML=
+   `¿∃ y con NAE(a,b,y) ∧ NAE(¬y,c,z)?  <b class="${ys.length?'g':'r'}">${ys.length?'sí, y = '+ys.join(' o '):'no existe'}</b><br>`+
+   `¿a,b,c,z no son todos iguales?  <b class="${todos?'r':'g'}">${todos?'no (todos iguales)':'sí'}</b>`;
+}
+gt.forEach(e=>e.addEventListener('click',()=>{e.classList.toggle('on');e.classList.toggle('off');gad()}));gad();
+
+/* --- gráficas con datos reales (slides 14–15) --- */
+function plot(id,kind){
+  const P=document.getElementById(id);P.innerHTML='';
+  const ns=[...new Set(DATA.map(d=>d.n))].sort((a,b)=>a-b);
+  const W=1000,H=360,gw=W/ns.length,LIM=__LIMITE__;
+  if(kind==='t'){[0.01,0.1,1,10].forEach(v=>{
+      const y=(Math.log10(v)-Math.log10(0.005))/(Math.log10(LIM)-Math.log10(0.005))*H;
+      const g=document.createElement('div');g.className='gridl';g.style.bottom=y+'px';P.append(g);
+      const l=document.createElement('div');l.className='ylab';l.style.bottom=y+'px';l.textContent=v+' s';P.append(l);});
+  }else{[0,.5,1].forEach(v=>{const y=v*H;
+      const g=document.createElement('div');g.className='gridl';g.style.bottom=y+'px';P.append(g);
+      const l=document.createElement('div');l.className='ylab';l.style.bottom=y+'px';l.textContent=(v*100)+'%';P.append(l);});}
+  ns.forEach((n,i)=>{
+    const t=document.createElement('div');t.className='tick';t.style.left=(i*gw+gw/2)+'px';t.textContent=n;P.append(t);
+    ['directo','desvio'].forEach((c,k)=>{
+      const d=DATA.find(x=>x.n===n&&x.camino===c);if(!d)return;
+      const b=document.createElement('div');b.className='bar '+(c==='directo'?'d':'r');
+      let h;
+      if(kind==='t'){h=(Math.log10(Math.max(d.t_mediana,0.005))-Math.log10(0.005))/(Math.log10(LIM)-Math.log10(0.005))*H;
+        if(d.t_mediana>=LIM*0.999)b.classList.add('to');}
+      else h=d.fraccion_resuelta*H;
+      b.style.height=(kind==='t'?Math.max(h,3):h)+'px';b.style.left=(i*gw+gw/2+(k?2:-32))+'px';
+      b.dataset.morph=`bar-${c}-${n}`;b.style.setProperty('--vt',`bar-${c}-${n}`);
+      P.append(b);});
+  });
+}
+plot('plotT','t');plot('plotF','f');
+
+/* --- navegación con morph (View Transitions) --- */
+const hasVT=typeof document.startViewTransition==='function';
+if(!hasVT)document.documentElement.classList.add('fallback');
+function render(){
+  slides.forEach((s,i)=>s.classList.toggle('active',i===cur));
+  document.getElementById('bar').style.width=((cur+1)/slides.length*100)+'%';
+  document.getElementById('count').textContent=`${cur+1} / ${slides.length}`;
+  document.getElementById('notes').innerHTML=`<small>notas del orador (N para ocultar)</small>${NOTES[cur]||''}`;
+}
+function go(n){
+  n=Math.max(0,Math.min(slides.length-1,n));if(n===cur)return;
+  const set=()=>{cur=n;render()};
+  hasVT?document.startViewTransition(set):set();
+}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+  else if(e.key==='n'||e.key==='N')document.getElementById('notes').classList.toggle('show');
+  else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+document.getElementById('stage').addEventListener('click',e=>{
+  if(e.target.closest('.tog,.gt'))return;
+  const r=stage.getBoundingClientRect();go(e.clientX-r.left>r.width/2?cur+1:cur-1);
+});
+const h0=parseInt(location.hash.slice(1));if(h0>0)cur=Math.min(slides.length,h0)-1;
+render();
+</script>
+</body>
+</html>

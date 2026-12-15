@@ -1,0 +1,58 @@
+\subsection{B como programa entero, sin pasar por A (3.1)}
+Mismas variables $x_i\in\{0,1\}$ y, por cada cláusula, \emph{solo} la cota inferior: $\hat\lit(l_{j1})+\hat\lit(l_{j2})+\hat\lit(l_{j3})\ge1$ ($n$ variables, $m$ restricciones, factibilidad).
+Es correcto por el mismo argumento del Teorema~\ref{teo:form}: para $x$ entera $\hat\lit$ es el valor del literal, y la suma es $\ge1$ si y solo si hay un literal verdadero.
+Se implementó en \texttt{problema\_B\_directo.py}, con el mismo tratamiento del estado, el redondeo y el verificador (aquí \texttt{verificador\_3sat}); su batería contra fuerza bruta coincide en las 61 instancias de $B$.
+
+\subsection{Hipótesis previa (3.2)}
+Escrita antes de la corrida final (tras un piloto de 2 instancias por tamaño, usado solo para elegir los tamaños): \textbf{el camino directo será más rápido}.
+Razones: (i) tiene $n$ variables y $m$ restricciones frente a $n+m+1\approx5{,}3\,n$ variables y $2m$ restricciones del desvío, y el branch and bound empieza por un modelo más grande;
+(ii) las cláusulas NAE son más restrictivas que «al menos uno» y la simetría $S\leftrightarrow\bar S$ duplica el espacio de búsqueda en las instancias infactibles, que el solver debe agotar;
+(iii) el solver pierde la estructura de 3-SAT (cada $y_j$ aparece solo en dos cláusulas). Esperamos un factor constante de varias veces y que el desvío deje de resolver a un tamaño menor.
+Lo que \emph{no} esperamos es una diferencia de clase: ambos son modelos de tamaño lineal para el mismo problema NP-completo.
+
+\subsection{Experimento (3.3)}
+\textbf{Diseño.} Fórmulas aleatorias de 3-SAT con $m=\lfloor4{,}26\,n\rceil$ cláusulas (la zona de transición, donde las instancias son más difíciles), $n\in\{20,40,60,80,100,125,150,175,200,250\}$,
+\textbf{5 instancias por tamaño} con semilla ($2026+1000n+k$), \textbf{límite de 20 s} por instancia y por camino (el enunciado sugiere 60 s; usamos 20 para que \texttt{run\_all.py} corra en unos 25 minutos y lo declaramos como parte de las condiciones).
+Las \emph{mismas} instancias pasan por los dos caminos. Por cada una se mide: variables y restricciones, tiempo de pared dentro de \texttt{milp} (la construcción de $f$ y $h$ cuesta $O(m)$ y es despreciable; el CSV guarda también el tiempo total),
+nodos de branch and bound (\texttt{res.mip\_node\_count}) y si terminó dentro del límite. Toda respuesta se redondea y pasa por el verificador de su problema; si ambos caminos terminan sobre la misma instancia, el script exige que coincidan
+(los 73 resultados terminados pasaron el verificador y ningún par discrepó). Un estado distinto de 0 y 2 (aquí, solo el límite de tiempo) cuenta como «no resuelta», nunca como «no».
+
+\begin{table}[H]\centering\small
+\input{tabla_exp.tex}
+\caption{Experimento principal ($m=4{,}26\,n$, 5 instancias por tamaño, límite 20~s). Tiempo: mediana de las 5 (las no resueltas cuentan como 20~s; «$\geq$20» = la mediana alcanzó el límite).
+Nodos: mediana sobre las instancias resueltas (``--'': ninguna). Variables/restricciones: del programa entero de cada camino.}\label{tab:exp}
+\end{table}
+\begin{figure}[H]\centering
+\includegraphics[width=0.92\textwidth]{figuras/experimento.pdf}
+\caption{Izquierda: tiempo del solver (mediana y rango min--máx, escala log; línea punteada = límite de 20~s). Derecha: fracción de instancias resueltas dentro del límite. Azul: directo; naranja: desvío. Los nodos de B\&B están en la Tabla~\ref{tab:exp}.}\label{fig:exp}
+\end{figure}
+
+\textbf{Resultados.}
+\begin{itemize}
+\item \textbf{Tamaño del modelo.} El desvío tiene $\approx5{,}3\times$ las variables ($n+m+1$ frente a $n$) y $2\times$ las restricciones ($2m$ frente a $m$) en todos los tamaños.
+\item \textbf{Hasta dónde llega cada uno (límite 20 s).} El directo resolvió las 5 instancias hasta $n=150$ y 3/5, 2/5 y 1/5 en $n=175,200,250$ (41 de 50 en total). El desvío resolvió las 5 hasta $n=100$,
+4/5 en $n=125$, 3/5 en $n=150$ y ninguna desde $n=175$ (32 de 50).
+\item \textbf{Comparación pareada.} De las 50 instancias, 32 las resolvieron ambos caminos: el directo fue más rápido en \textbf{28 de 32} (prueba del signo unilateral, $p\approx10^{-5}$, tratando las instancias como independientes); la razón
+$t_{\text{desvío}}/t_{\text{directo}}$ tuvo mediana \textbf{3,4} (rango 0,09--12,4). En las otras 18, el directo resolvió 9 que el desvío no, el desvío \emph{ninguna} que el directo no, y ninguno resolvió 9. Contando los timeouts como 20 s la diferencia real es mayor (censura).
+\item \textbf{Nodos.} Muchas instancias, sobre todo las «no», terminan en 0--1 nodos: HiGHS cierra el problema en el presolve o en la raíz. Donde hace falta buscar, el desvío necesita más (en $n=125$ la mediana es 374,5 nodos frente a 0). \texttt{scipy} reporta 0 nodos en las
+instancias que acaban en el límite, por lo que los nodos solo se resumen sobre las resueltas y no miden el esfuerzo por sí solos; el tiempo es la medida principal.
+\item \textbf{Variabilidad.} A igual $n$ el tiempo varía mucho: en $n=150$ el directo tardó entre 0,6 s y 17,5 s. Con 5 instancias por tamaño las medianas son ruidosas (por ejemplo, la mediana del desvío baja de 0,54~s en $n=60$ a 0,42~s en $n=80$). En 4 de las 32 parejas el desvío ganó.
+\item \textbf{Control con instancias fáciles} ($m=3{,}0\,n$, $n\in\{200,500,1000\}$): todas son «sí», se resuelven en la raíz (1 nodo) y, aun así, el desvío paga su tamaño: en $n=1000$ la mediana es 0,07 s frente a 2,13 s (directo más rápido en 12 de 14 parejas, razón mediana 13,8) y una instancia del desvío llegó al límite.
+\end{itemize}
+\begin{table}[H]\centering\small
+\input{tabla_ctrl.tex}
+\caption{Control con $m=3{,}0\,n$ (instancias sub-restringidas), mismo formato que la Tabla~\ref{tab:exp}.}
+\end{table}
+
+\subsection{Conclusión y amenazas a la validez (3.4)}
+\textbf{Conclusión.} \emph{La hipótesis se confirma en dirección y se matiza en magnitud:} el desvío no vale la pena como método de resolución. Es unas 3,4 veces más lento en mediana pareada (de 1,6 a 5,5 veces según el tamaño), resuelve todas las instancias solo hasta $n=100$ (el directo, hasta $n=150$) y pierde instancias antes. Esto es coherente con (i) un modelo $\approx5\times$ más grande y (ii) la simetría $S\leftrightarrow\bar S$ de NAE, que no explotamos. No es una diferencia de clase: ambos caminos siguen siendo exponenciales a $n$ grande,
+y a $n=250$ solo el directo resolvió una instancia. El valor de la reducción es otro: demuestra que un solver de NAE-3SAT \emph{basta} para 3-SAT (y con él, que NAE-3SAT es NP-difícil), y la dirección de $h$ lo convierte en un algoritmo ejecutable y verificable.
+
+\textbf{Amenazas.}
+\begin{itemize}
+\item \textbf{El generador.} 3-SAT uniforme aleatorio con $m/n=4{,}26$ es una familia concreta, no «3-SAT en general». En el control con $m/n=3{,}0$ todo es trivial (1 nodo), así que la dificultad depende del régimen; en el principal la mezcla sí/no cambia con $n$
+(las 5 de $n=60$ son «no», las 5 de $n=150$ son «sí») y las medianas mezclan ambas. Instancias estructuradas o con solución plantada pueden comportarse distinto.
+\item \textbf{Muestra y censura.} 5 instancias por tamaño; el límite de 20 s (no 60 s) fija dónde «llega» cada camino y los timeouts censuran los tiempos. Las cifras absolutas no se extrapolan; la dirección sí aparece en todos los tamaños donde ambos terminan.
+\item \textbf{Máquina y solver.} Un solo equipo (Apple M4) y una sola versión de HiGHS vía SciPy 1.15.3. El equipo \emph{no estuvo ocioso}: mientras corría la corrida final usamos un navegador y compilamos \LaTeX, lo que añade ruido a tiempos de décimas de segundo. Con otra máquina cambian los tiempos absolutos;
+con otro solver (por ejemplo uno con manejo de simetrías o restricciones de cláusula) la brecha podría cambiar. Una variante no medida: fijar $z=0$ elimina la simetría $S\leftrightarrow\bar S$ y probablemente acorte el desvío.
+\end{itemize}
