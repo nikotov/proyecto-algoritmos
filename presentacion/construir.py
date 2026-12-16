@@ -5,7 +5,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).parent
 CSV = RAIZ.parent / "codigo" / "resultados" / "experimento.csv"
-LIM = float(sys.argv[1]) if len(sys.argv) > 1 else 20.0
+LIM = float(sys.argv[1]) if len(sys.argv) > 1 else 60.0
 
 def resumen(filas):
     out = []

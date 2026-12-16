@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lee resultados/experimento*.csv y genera la tabla LaTeX del informe + estadísticos pareados.
 
-    python analisis.py [--limite 20] [--salida ../informe]
+    python analisis.py [--limite 60] [--salida ../informe]
 """
 import argparse
 import csv
@@ -63,7 +63,7 @@ def pareados(filas, lim):
 
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--limite", type=float, default=20.0)
+    p.add_argument("--limite", type=float, default=60.0)
     p.add_argument("--entrada", default=str(RAIZ / "resultados" / "experimento.csv"))
     p.add_argument("--salida", default=str(RAIZ.parent / "informe"))
     a = p.parse_args()

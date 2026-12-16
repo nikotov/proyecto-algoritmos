@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Un comando que reproduce todo: pruebas, baterías (1.4, 1.5, 2.5) y experimento (3.3).
 
-    python run_all.py            # completo (~15-25 min por el experimento, límite 20 s por instancia)
+    python run_all.py            # completo (~1 h por el experimento, límite 60 s por instancia)
     python run_all.py --rapido   # versión corta (~1 min) para comprobar que todo corre
 """
 import argparse

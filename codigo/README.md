@@ -8,7 +8,7 @@ la fuerza bruta solo se usa como oráculo en instancias pequeñas.
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python run_all.py            # pruebas + baterías + experimento completo (~15–25 min)
+python run_all.py            # pruebas + baterías + experimento completo (~25 min, límite de 60 s por instancia)
 python run_all.py --rapido   # versión corta (~1 min)
 ```
 

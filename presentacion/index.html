@@ -24,9 +24,6 @@ p,li{font-size:22px;line-height:1.38;color:#d6ddf5}
 .mut{color:var(--mut)} .small{font-size:17px}
 b,.hl{color:#fff} .o{color:var(--orange)} .b{color:var(--blue)} .g{color:var(--green)} .r{color:var(--red)}
 code,.mono{font-family:var(--mono)}
-.who{position:absolute;right:72px;top:30px;font-size:14px;color:var(--mut);border:1px solid #2c3963;border-radius:99px;padding:4px 12px}
-.who i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;background:var(--blue)}
-.who.j i{background:var(--orange)}
 
 /* chips y cajas que se transforman */
 .chip{display:inline-grid;place-items:center;min-width:64px;height:64px;padding:0 16px;border-radius:32px;font-weight:700;font-size:26px;
@@ -88,7 +85,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 1 · TESIS -->
 <section class="slide" data-who="n">
-  <div class="who"><i></i>Nicolás</div>
   <div class="kicker">CMP-4007 · Proyecto final · Par 12</div>
   <h1 style="margin-top:38px;max-width:1000px">Resolver 3-SAT con un solver<br>de <span class="o">NAE-3SAT</span>: una variable extra<br>y cada cláusula en dos</h1>
   <div class="row" style="position:absolute;left:72px;top:430px;gap:26px">
@@ -101,7 +97,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 2 · EL VIAJE -->
 <section class="slide" data-who="n">
-  <div class="who"><i></i>Nicolás</div>
   <div class="kicker">El viaje de ida y vuelta</div>
   <h2>Tres piezas que escribimos y demostramos</h2>
   <div class="row" style="position:absolute;left:72px;top:210px;gap:18px">
@@ -123,7 +118,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 3 · A = NAE-3SAT -->
 <section class="slide" data-who="n">
-  <div class="who"><i></i>Nicolás</div>
   <div class="kicker">Parte 1 · el problema A</div>
   <h2>NAE-3SAT: «no todos iguales»</h2>
   <p style="max-width:900px">Cada cláusula necesita <b class="o">al menos un literal verdadero</b> <i>y</i> <b>al menos uno falso</b>. Toca los círculos.</p>
@@ -146,7 +140,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 4 · FORMULACION -->
 <section class="slide" data-who="n">
-  <div class="who"><i></i>Nicolás</div>
   <div class="kicker">Parte 1 · formulación y teorema</div>
   <h2>Un programa entero de factibilidad</h2>
   <div class="box" style="position:absolute;left:72px;top:150px;width:1136px;height:150px">
@@ -171,7 +164,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 5 · RELAJACION -->
 <section class="slide" data-who="n">
-  <div class="who"><i></i>Nicolás</div>
   <div class="kicker">Parte 1 · relajación lineal</div>
   <h2>La relajación siempre dice «sí»</h2>
   <div class="box" style="position:absolute;left:72px;top:150px;width:1136px;height:150px">
@@ -197,7 +189,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 6 · f paso 1 -->
 <section class="slide" data-who="j">
-  <div class="who j"><i></i>Joshua</div>
   <div class="kicker">Parte 2 · la traducción f</div>
   <h2>Una cláusula de 3-SAT…</h2>
   <div class="box" style="position:absolute;left:72px;top:200px;width:1136px;height:200px" data-morph="card1">
@@ -215,7 +206,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 7 · f paso 2 -->
 <section class="slide" data-who="j">
-  <div class="who j"><i></i>Joshua</div>
   <div class="kicker">Parte 2 · la traducción f</div>
   <h2>…se vuelve una cláusula NAE de 4 literales</h2>
   <div class="box" style="position:absolute;left:72px;top:200px;width:1136px;height:200px" data-morph="card1">
@@ -234,7 +224,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 8 · f paso 3 -->
 <section class="slide" data-who="j">
-  <div class="who j"><i></i>Joshua</div>
   <div class="kicker">Parte 2 · la traducción f</div>
   <h2>…y se parte en dos con una variable fresca y</h2>
   <div class="box" style="position:absolute;left:72px;top:200px;width:545px;height:200px" data-morph="card1">
@@ -261,7 +250,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 9 · lema -->
 <section class="slide" data-who="j">
-  <div class="who j"><i></i>Joshua</div>
   <div class="kicker">Parte 2 · corrección de f</div>
   <h2>Lema del gadget — pruébalo tú</h2>
   <p>∃ y con NAE(a,b,y) ∧ NAE(¬y,c,z) &nbsp;⇔&nbsp; a, b, c, z <b>no son todos iguales</b>.</p>
@@ -283,7 +271,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 10 · h (S) -->
 <section class="slide" data-who="j">
-  <div class="who j"><i></i>Joshua</div>
   <div class="kicker">Parte 2 · el regreso h</div>
   <h2>Lo que devuelve el solver: S, con z = 1</h2>
   <div id="strip1" style="position:absolute;left:72px;top:230px"></div>
@@ -293,7 +280,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 11 · h (complemento) -->
 <section class="slide" data-who="j">
-  <div class="who j"><i></i>Joshua</div>
   <div class="kicker">Parte 2 · el regreso h</div>
   <h2>Si z = 1, complementamos: S̄ también es solución</h2>
   <div id="strip2" style="position:absolute;left:72px;top:230px"></div>
@@ -302,7 +288,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 12 · h (recorte) -->
 <section class="slide" data-who="j">
-  <div class="who j"><i></i>Joshua</div>
   <div class="kicker">Parte 2 · el regreso h</div>
   <h2>h(S) = las n primeras posiciones de S̄</h2>
   <div id="strip3" style="position:absolute;left:72px;top:230px"></div>
@@ -314,7 +299,6 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 13 · evidencia -->
 <section class="slide" data-who="j">
-  <div class="who j"><i></i>Joshua</div>
   <div class="kicker">Evidencia (no es demostración) — todo con semilla y verificador propio</div>
   <h2>Las pruebas escritas se acompañan de baterías</h2>
   <div class="row" style="position:absolute;left:72px;top:210px;gap:60px">
@@ -330,31 +314,28 @@ th{color:var(--mut);font-weight:600}
 
 <!-- 14 · experimento: tiempos -->
 <section class="slide" data-who="n">
-  <div class="who"><i></i>Nicolás</div>
   <div class="kicker">Parte 3 · ¿vale la pena el desvío?</div>
   <h2>Tiempo del solver · mediana de 5</h2>
   <div class="legend"><span><i style="background:var(--blue)"></i>directo: 3-SAT como ILP</span><span><i style="background:var(--orange)"></i>desvío: f → NAE ILP → h</span></div>
   <div class="plot" id="plotT"></div>
-  <p class="mut small" style="position:absolute;left:72px;top:640px">m = 4,26·n (zona difícil), límite 20 s, escala log. Barras rayadas: la mediana alcanzó el límite. Eje x: n variables de 3-SAT.</p>
+  <p class="mut small" style="position:absolute;left:72px;top:640px">m = 4,26·n (zona difícil), límite 60 s, escala log. Barras rayadas: la mediana alcanzó el límite. Eje x: n variables de 3-SAT.</p>
 </section>
 
 <!-- 15 · experimento: resueltas -->
 <section class="slide" data-who="n">
-  <div class="who"><i></i>Nicolás</div>
   <div class="kicker">Parte 3 · ¿vale la pena el desvío?</div>
   <h2>Fracción de instancias resueltas en el límite</h2>
   <div class="legend"><span><i style="background:var(--blue)"></i>directo</span><span><i style="background:var(--orange)"></i>desvío</span></div>
   <div class="plot" id="plotF"></div>
-  <p class="mut small" style="position:absolute;left:72px;top:640px">Pareado: de 32 instancias resueltas por ambos, el directo ganó en <b>28</b> (razón mediana <b>3,4×</b>). 41/50 resueltas frente a 32/50. Los dos caminos coinciden siempre que ambos terminan.</p>
+  <p class="mut small" style="position:absolute;left:72px;top:640px">Pareado: de 37 instancias resueltas por ambos, el directo ganó en <b>33</b> (razón mediana <b>3,6×</b>). 46/50 resueltas frente a 37/50. Los dos caminos coinciden siempre que ambos terminan.</p>
 </section>
 
 <!-- 16 · conclusion -->
 <section class="slide" data-who="n">
-  <div class="who"><i></i>Nicolás</div>
   <div class="kicker">Conclusión</div>
   <h2>El desvío es correcto… pero no se paga solo</h2>
   <div class="row" style="position:absolute;left:72px;top:250px;gap:24px;align-items:stretch">
-    <div class="box" style="width:360px"><b class="g">Qué se sostiene</b><p class="small mut">f y h demostradas para toda solución; A y B verificados contra fuerza bruta; el desvío es correcto pero ≈3,4× más lento y resuelve menos (32/50 frente a 41/50 en 20 s).</p></div>
+    <div class="box" style="width:360px"><b class="g">Qué se sostiene</b><p class="small mut">f y h demostradas para toda solución; A y B verificados contra fuerza bruta; el desvío es correcto pero ≈3,6× más lento y resuelve menos (37/50 frente a 46/50 en 60 s).</p></div>
     <div class="box" style="width:360px"><b class="o">Qué no dice</b><p class="small mut">Solo 3-SAT aleatorio con m = 4,26n, 5 instancias por tamaño, una máquina, un solver (HiGHS). Con otra familia o solver puede cambiar.</p></div>
     <div class="box" style="width:360px"><b class="b">Alternativa</b><p class="small mut">Fijar z = 0 rompe la simetría S ↔ S̄ de NAE: hipótesis a probar, no medida aquí.</p></div>
   </div>
@@ -368,7 +349,7 @@ th{color:var(--mut);font-weight:600}
 </div></div>
 
 <script>
-const DATA = [{"n": 20, "camino": "directo", "t_mediana": 0.004, "fraccion_resuelta": 1.0}, {"n": 20, "camino": "desvio", "t_mediana": 0.0104, "fraccion_resuelta": 1.0}, {"n": 40, "camino": "directo", "t_mediana": 0.036, "fraccion_resuelta": 1.0}, {"n": 40, "camino": "desvio", "t_mediana": 0.2154, "fraccion_resuelta": 1.0}, {"n": 60, "camino": "directo", "t_mediana": 0.1824, "fraccion_resuelta": 1.0}, {"n": 60, "camino": "desvio", "t_mediana": 0.5421, "fraccion_resuelta": 1.0}, {"n": 80, "camino": "directo", "t_mediana": 0.2731, "fraccion_resuelta": 1.0}, {"n": 80, "camino": "desvio", "t_mediana": 0.4233, "fraccion_resuelta": 1.0}, {"n": 100, "camino": "directo", "t_mediana": 0.5387, "fraccion_resuelta": 1.0}, {"n": 100, "camino": "desvio", "t_mediana": 2.2475, "fraccion_resuelta": 1.0}, {"n": 125, "camino": "directo", "t_mediana": 1.8331, "fraccion_resuelta": 1.0}, {"n": 125, "camino": "desvio", "t_mediana": 9.2403, "fraccion_resuelta": 0.8}, {"n": 150, "camino": "directo", "t_mediana": 1.667, "fraccion_resuelta": 1.0}, {"n": 150, "camino": "desvio", "t_mediana": 7.1564, "fraccion_resuelta": 0.6}, {"n": 175, "camino": "directo", "t_mediana": 18.1481, "fraccion_resuelta": 0.6}, {"n": 175, "camino": "desvio", "t_mediana": 20.0, "fraccion_resuelta": 0.0}, {"n": 200, "camino": "directo", "t_mediana": 20.0, "fraccion_resuelta": 0.4}, {"n": 200, "camino": "desvio", "t_mediana": 20.0, "fraccion_resuelta": 0.0}, {"n": 250, "camino": "directo", "t_mediana": 20.0, "fraccion_resuelta": 0.2}, {"n": 250, "camino": "desvio", "t_mediana": 20.0, "fraccion_resuelta": 0.0}];
+const DATA = [{"n": 20, "camino": "directo", "t_mediana": 0.004, "fraccion_resuelta": 1.0}, {"n": 20, "camino": "desvio", "t_mediana": 0.0105, "fraccion_resuelta": 1.0}, {"n": 40, "camino": "directo", "t_mediana": 0.0359, "fraccion_resuelta": 1.0}, {"n": 40, "camino": "desvio", "t_mediana": 0.2173, "fraccion_resuelta": 1.0}, {"n": 60, "camino": "directo", "t_mediana": 0.1839, "fraccion_resuelta": 1.0}, {"n": 60, "camino": "desvio", "t_mediana": 0.5412, "fraccion_resuelta": 1.0}, {"n": 80, "camino": "directo", "t_mediana": 0.2702, "fraccion_resuelta": 1.0}, {"n": 80, "camino": "desvio", "t_mediana": 0.4128, "fraccion_resuelta": 1.0}, {"n": 100, "camino": "directo", "t_mediana": 0.5295, "fraccion_resuelta": 1.0}, {"n": 100, "camino": "desvio", "t_mediana": 2.2183, "fraccion_resuelta": 1.0}, {"n": 125, "camino": "directo", "t_mediana": 1.8073, "fraccion_resuelta": 1.0}, {"n": 125, "camino": "desvio", "t_mediana": 9.0959, "fraccion_resuelta": 1.0}, {"n": 150, "camino": "directo", "t_mediana": 1.575, "fraccion_resuelta": 1.0}, {"n": 150, "camino": "desvio", "t_mediana": 6.908, "fraccion_resuelta": 1.0}, {"n": 175, "camino": "directo", "t_mediana": 18.0953, "fraccion_resuelta": 1.0}, {"n": 175, "camino": "desvio", "t_mediana": 60.0, "fraccion_resuelta": 0.4}, {"n": 200, "camino": "directo", "t_mediana": 34.9269, "fraccion_resuelta": 1.0}, {"n": 200, "camino": "desvio", "t_mediana": 60.0, "fraccion_resuelta": 0.0}, {"n": 250, "camino": "directo", "t_mediana": 60.0, "fraccion_resuelta": 0.2}, {"n": 250, "camino": "desvio", "t_mediana": 60.0, "fraccion_resuelta": 0.0}];
 const NOTES = [
  "NICOLÁS · 0:00–0:45. Tesis: resolvemos 3-SAT usando un solver de NAE-3SAT. La reducción son dos algoritmos, f y h; probamos las dos.",
  "NICOLÁS · 0:45–1:30. Recorrido: f, programa entero, h. El solver es lo único que no escribimos y nunca se le cree: se redondea y se verifica; estado 0 = solución, 2 = infactible, otro ≠ «no».",
@@ -449,7 +430,7 @@ gt.forEach(e=>e.addEventListener('click',()=>{e.classList.toggle('on');e.classLi
 function plot(id,kind){
   const P=document.getElementById(id);P.innerHTML='';
   const ns=[...new Set(DATA.map(d=>d.n))].sort((a,b)=>a-b);
-  const W=1000,H=360,gw=W/ns.length,LIM=20;
+  const W=1000,H=360,gw=W/ns.length,LIM=60;
   if(kind==='t'){[0.01,0.1,1,10].forEach(v=>{
       const y=(Math.log10(v)-Math.log10(0.005))/(Math.log10(LIM)-Math.log10(0.005))*H;
       const g=document.createElement('div');g.className='gridl';g.style.bottom=y+'px';P.append(g);

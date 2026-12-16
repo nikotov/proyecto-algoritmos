@@ -133,7 +133,7 @@ def main(argv=None):
     p.add_argument("--tamanos", type=int, nargs="+", default=[20, 40, 60, 80, 100, 125, 150, 175, 200, 250])
     p.add_argument("--ratio", type=float, default=4.26)
     p.add_argument("--instancias", type=int, default=5)
-    p.add_argument("--tiempo-limite", type=float, default=20.0)
+    p.add_argument("--tiempo-limite", type=float, default=60.0)
     p.add_argument("--semilla", type=int, default=2026)
     p.add_argument("--salida", default="resultados/experimento")
     p.add_argument("--solo-grafica", action="store_true",

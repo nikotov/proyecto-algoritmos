@@ -65,4 +65,4 @@ pdflatex informe.tex && pdflatex informe.tex
 
 - Baterías: 61 instancias de A y 61 de B coinciden con fuerza bruta; `h` se probó con 1112 soluciones (236 de forma exhaustiva) sin fallos.
 - La relajación lineal de NAE-3SAT siempre es factible (`x = ½`), por eso no sirve como certificado de insatisfacibilidad.
-- Experimento (3-SAT aleatorio con m = 4.26 n, límite de 20 s, 5 instancias por tamaño): el camino directo resolvió 41 de 50 instancias y el desvío por NAE-3SAT, 32 de 50. En los 32 pares resueltos por ambos, el directo fue más rápido en 28 (razón mediana 3,4×).
+- Experimento (3-SAT aleatorio con m = 4.26 n, límite de 60 s, 5 instancias por tamaño): el camino directo resolvió 46 de 50 instancias y el desvío por NAE-3SAT, 37 de 50. En los 37 pares resueltos por ambos, el directo fue más rápido en 33 (razón mediana 3,6×).
