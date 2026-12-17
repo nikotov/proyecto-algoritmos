@@ -75,7 +75,7 @@ La relajación lineal de $A$ es \emph{siempre} factible ($x_i=\tfrac12$), así q
 variables distintas. Una asignación $a\in\{0,1\}^n$ da a un literal $l=\pm i$ el valor $\lit_a(l)=a_i$ si $l=+i$ y $1-a_i$ si $l=-i$.
 Tamaño de la entrada: $\Theta(m\log n)$ bits.
 
-\subsection{Definición y $A\in\mathrm{NP}$ (1.1)}
+\subsection{Definición y $A\in\mathrm{NP}$}
 \textbf{NAE-3SAT.} Entrada: $F$ como arriba. Pregunta: ¿existe $a\in\{0,1\}^n$ tal que cada cláusula tenga al menos un literal verdadero
 \emph{y} al menos uno falso, es decir $1\le \lit_a(l_{j1})+\lit_a(l_{j2})+\lit_a(l_{j3})\le 2$ para todo $j$?
 
@@ -83,7 +83,7 @@ Tamaño de la entrada: $\Theta(m\log n)$ bits.
 \texttt{verificador\_nae} comprueba $a\in\{0,1\}^n$ y, para cada cláusula, calcula la suma entera de sus tres valores y exige que esté en $\{1,2\}$:
 $3m$ evaluaciones de literales y $m$ comparaciones, $O(n+m)$ operaciones, sin solver y sin flotantes.
 
-\subsection{Formulación (1.2)}
+\subsection{Formulación}
 \begin{itemize}
 \item \textbf{Variables:} $x_i\in\{0,1\}$, $i=1,\dots,n$ (\emph{$n$ variables enteras binarias}).
 \item \textbf{Restricciones:} una por cláusula, con $\hat\lit(+i)=x_i$ y $\hat\lit(-i)=1-x_i$:
@@ -94,7 +94,7 @@ $\ell_j=1-\nu_j$, $u_j=2-\nu_j$, donde $\nu_j$ es el número de literales negati
 \end{itemize}
 \textbf{Tamaño.} $n$ variables, $m$ restricciones dobles ($=2m$ desigualdades) y $3m$ coeficientes no nulos: lineal en la entrada.
 
-\subsection{Teorema de la formulación (1.3)}
+\subsection{Teorema de la formulación}
 \begin{teorema}\label{teo:form}
 Sea $\rho:\mathbb R^n\to\{0,1\}^n$ el redondeo coordenada a coordenada. (i) Si $a$ es un certificado de $F$ en NAE-3SAT, entonces $x=a$ es una solución entera
 factible del programa. (ii) Si $x\in\{0,1\}^n$ es factible, entonces $a=\rho(x)=x$ es un certificado. Por lo tanto $F$ es «sí» si y solo si el programa es factible.
@@ -107,7 +107,7 @@ $s_j\le2$ da uno falso (si los tres fueran 1, $s_j=3$). Luego $x$ es un certific
 \textbf{Sobre la tolerancia.} \texttt{milp} entrega flotantes ($0{,}9999999\ldots$). Redondeamos y \emph{verificamos con \texttt{verificador\_nae}}; si el redondeo
 no pasa el verificador, la respuesta no se acepta. Ningún valor de la instancia es grande (los coeficientes están en $\{-1,0,1\}$), así que no hay el problema de dígitos de los pares 4 y 5.
 
-\subsection{Implementación y batería (1.4)}
+\subsection{Implementación y batería}
 \texttt{resolver\_A(F)} (\texttt{problema\_A.py}) arma $(A,\ell,u)$, llama a \texttt{scipy.optimize.milp} con \texttt{integrality=1}, \texttt{bounds=(0,1)} y devuelve el certificado
 redondeado y verificado, o \texttt{None}. Lee el estado así: \texttt{status}$=0$ (con solución verificada) $\Rightarrow$ «sí»; \texttt{status}$=2$ $\Rightarrow$ «no»;
 \emph{cualquier otro} (límite de tiempo, «Solve error») levanta \texttt{SolverError}, nunca se interpreta como «no» (hay una prueba que simula \texttt{status}$=4$). El verificador
@@ -117,7 +117,7 @@ redondeado y verificado, o \texttt{None}. Lee el estado así: \texttt{status}$=0
 las 61}, todo certificado pasa el verificador y ningún estado fue distinto de 0 ó 2. Además, una prueba exhaustiva comprueba el Teorema~\ref{teo:form} directamente: para 30 fórmulas de 5 variables y 7 cláusulas,
 $\ell\le Ax\le u$ equivale a \texttt{verificador\_nae} en las 32 asignaciones.
 
-\subsection{Relajación lineal (1.5)}
+\subsection{Relajación lineal}
 \begin{prop}\label{prop:relax}
 Para toda instancia, $x=(\tfrac12,\dots,\tfrac12)$ es factible en la relajación lineal ($x\in[0,1]^n$).
 \end{prop}
@@ -134,11 +134,11 @@ por sí solo): todo el trabajo recae en ramificar y propagar, y por eso las vari
 %=====================================================================
 \section{Parte 2 --- $B$ = 3-SAT, la traducción $f$ y el regreso $h$}
 %=====================================================================
-\subsection{Definición y $B\in\mathrm{NP}$ (2.1)}
+\subsection{Definición y $B\in\mathrm{NP}$}
 \textbf{3-SAT.} Misma entrada que NAE-3SAT; se pide $a$ con \emph{al menos un literal verdadero} por cláusula. Certificado: $a$ ($n$ bits). \texttt{verificador\_3sat} revisa $a\in\{0,1\}^n$ y que cada suma
 de literales sea $\ge1$: $O(n+m)$ enteros. Luego $B\in\mathrm{NP}$.
 
-\subsection{La traducción $f$ (2.2)}
+\subsection{La traducción $f$}
 \textbf{Construcción.} Dada $F$ con variables $x_1..x_n$ y cláusulas $C_j=(a_j\lor b_j\lor c_j)$, $f(F)$ tiene las variables $x_1,\dots,x_n$, una variable \emph{global} $z=x_{n+1}$ y una variable
 \emph{fresca} $y_j=x_{n+1+j}$ por cláusula, y reemplaza cada $C_j$ por dos cláusulas:
 \[ C_j'=(a_j,\;b_j,\;y_j),\qquad C_j''=(\neg y_j,\;c_j,\;z),\qquad\text{ambas con la condición }\NAE.\]
@@ -148,7 +148,7 @@ La idea (Erickson \S12.13, ej. 12(a)): agregar $z$ a una cláusula da una cláus
 \textbf{Tamaño y costo.} $|f(F)|$: $n+m+1$ variables y $2m$ cláusulas ($6m$ ocurrencias de literales). En bits, de $\Theta(m\log n)$ a $\Theta(m\log(n+m))$: lineal salvo el factor logarítmico de los índices.
 Se construye en una sola pasada, $O(m)$ operaciones. No hay números grandes, solo índices. (El par no es una cadena: hay un solo eslabón.)
 
-\subsection{Corrección de $f$ (2.3)}
+\subsection{Corrección de $f$}
 \begin{lema}[simetría]\label{lem:sim}
 Si $S$ es solución de una instancia de NAE-3SAT, también lo es su complemento $\bar S=1-S$.
 \end{lema}
@@ -173,7 +173,7 @@ Como $a$ satisface $C_j$, no son iguales $(\lit(a_j),\lit(b_j),\lit(c_j),0)$ (al
 $(\lit_a(a_j),\lit_a(b_j),\lit_a(c_j),0)$ no son todos iguales; como el cuarto es $0$, alguno de los tres literales vale 1. Luego $a$ satisface $F$.
 \end{proof}
 
-\subsection{El regreso $h$ (2.4)}
+\subsection{El regreso $h$}
 \textbf{Algoritmo.} $h(S)$: si $S_z=1$, reemplazar $S$ por $\bar S$; devolver las primeras $n$ coordenadas. Costo $O(n+m)$ (recorre $S$ una vez).
 \begin{lstlisting}[language=Python]
 def h(S, n):
@@ -195,7 +195,7 @@ $S=(1,0,0,1,\,1,\,0,1,1,1)$ es solución de $f(x)$ con $z=1$ y su recorte $(1,0,
 Hay 4 soluciones así entre las 20 con $z=1$. Además $h(S)=h(\bar S)$, y $h$ no es inyectiva: un mismo $a$ viene de muchas $S$ (distintos $y_j$ libres).
 \end{obs}
 
-\subsection{El viaje completo (2.5)}
+\subsection{El viaje completo}
 \texttt{resolver\_B(F)} $=h(\texttt{resolver\_A}(f(F)))$, y su salida pasa siempre por \texttt{verificador\_3sat} antes de aceptarse.
 \textbf{Batería:} 61 instancias de 3-SAT con semilla ($n\in[3,12]$, $m/n\in[3,9]$): 30 «sí», 30 «no» aleatorias y las ocho cláusulas con todos los patrones de signo sobre 3 variables (instancia «no» estructurada).
 La respuesta del viaje coincide con la fuerza bruta de $B$ en las 61, y toda $h(S)$ pasa el verificador de $B$.
@@ -216,7 +216,7 @@ Directo (3.1) vs.\ fuerza bruta & 61 & 30 / 31 & 0 & \texttt{fuerza\_bruta\_3sat
 y en 10 instancias con $n=3$ recorrimos \emph{todas} las soluciones de $f(x)$ por fuerza bruta. En total \textbf{1112 soluciones} (236 de ellas exhaustivas): \textbf{0 fallos}. Por ejemplo, en la instancia de la traza~1, $f(x)$ tiene 40 soluciones (por fuerza bruta) y $h$ las manda exactamente
 a las 8 asignaciones que satisfacen $x$: todas lo son, y todas se alcanzan.
 
-\subsection{Dos trazas completas (2.6)}
+\subsection{Dos trazas completas}
 \textbf{Traza 1 (sí).} $x$: $n=4$, $(x_4\lor x_2\lor x_3)\wedge(\neg x_3\lor\neg x_4\lor\neg x_2)\wedge(x_2\lor\neg x_4\lor x_3)\wedge(\neg x_2\lor\neg x_1\lor x_4)$. Variables de $f(x)$: $x_5=z$, $x_6..x_9=y_1..y_4$.
 \begin{center}\small
 \begin{tabular}{@{}cll@{}}\toprule

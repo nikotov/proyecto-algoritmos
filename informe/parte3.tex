@@ -1,16 +1,16 @@
-\subsection{B como programa entero, sin pasar por A (3.1)}
+\subsection{B como programa entero, sin pasar por A}
 Mismas variables $x_i\in\{0,1\}$ y, por cada cláusula, \emph{solo} la cota inferior: $\hat\lit(l_{j1})+\hat\lit(l_{j2})+\hat\lit(l_{j3})\ge1$ ($n$ variables, $m$ restricciones, factibilidad).
 Es correcto por el mismo argumento del Teorema~\ref{teo:form}: para $x$ entera $\hat\lit$ es el valor del literal, y la suma es $\ge1$ si y solo si hay un literal verdadero.
 Se implementó en \texttt{problema\_B\_directo.py}, con el mismo tratamiento del estado, el redondeo y el verificador (aquí \texttt{verificador\_3sat}); su batería contra fuerza bruta coincide en las 61 instancias de $B$.
 
-\subsection{Hipótesis previa (3.2)}
+\subsection{Hipótesis previa}
 Escrita antes de la corrida final (tras un piloto de 2 instancias por tamaño, usado solo para elegir los tamaños): \textbf{el camino directo será más rápido}.
 Razones: (i) tiene $n$ variables y $m$ restricciones frente a $n+m+1\approx5{,}3\,n$ variables y $2m$ restricciones del desvío, y el branch and bound empieza por un modelo más grande;
 (ii) las cláusulas NAE son más restrictivas que «al menos uno» y la simetría $S\leftrightarrow\bar S$ duplica el espacio de búsqueda en las instancias infactibles, que el solver debe agotar;
 (iii) el solver pierde la estructura de 3-SAT (cada $y_j$ aparece solo en dos cláusulas). Esperamos un factor constante de varias veces y que el desvío deje de resolver a un tamaño menor.
 Lo que \emph{no} esperamos es una diferencia de clase: ambos son modelos de tamaño lineal para el mismo problema NP-completo.
 
-\subsection{Experimento (3.3)}
+\subsection{Experimento}
 \textbf{Diseño.} Fórmulas aleatorias de 3-SAT con $m=\lfloor4{,}26\,n\rceil$ cláusulas (la zona de transición, donde las instancias son más difíciles), $n\in\{20,40,60,80,100,125,150,175,200,250\}$,
 \textbf{5 instancias por tamaño} con semilla ($2026+1000n+k$), \textbf{límite de 60 s} por instancia y por camino (el valor que sugiere el enunciado; la corrida completa de \texttt{run\_all.py} tarda unos 25 minutos).
 Las \emph{mismas} instancias pasan por los dos caminos. Por cada una se mide: variables y restricciones, tiempo de pared dentro de \texttt{milp} (la construcción de $f$ y $h$ cuesta $O(m)$ y es despreciable; el CSV guarda también el tiempo total),
@@ -44,7 +44,7 @@ instancias que acaban en el límite, por lo que los nodos solo se resumen sobre 
 \caption{Control con $m=3{,}0\,n$ (instancias sub-restringidas), mismo formato que la Tabla~\ref{tab:exp}.}
 \end{table}
 
-\subsection{Conclusión y amenazas a la validez (3.4)}
+\subsection{Conclusión y amenazas a la validez}
 \textbf{Conclusión.} \emph{La hipótesis se confirma en dirección y se matiza en magnitud:} el desvío no vale la pena como método de resolución. Es unas 3,6 veces más lento en mediana pareada (de 1,8 a 7,2 veces según el tamaño), resuelve todas las instancias solo hasta $n=150$ (el directo, hasta $n=200$) y pierde instancias antes. Esto es coherente con (i) un modelo $\approx5\times$ más grande y (ii) la simetría $S\leftrightarrow\bar S$ de NAE, que no explotamos. No es una diferencia de clase: ambos caminos siguen siendo exponenciales a $n$ grande,
 y a $n=250$ solo el directo resolvió una instancia (1 de 5). El valor de la reducción es otro: demuestra que un solver de NAE-3SAT \emph{basta} para 3-SAT (y con él, que NAE-3SAT es NP-difícil), y la dirección de $h$ lo convierte en un algoritmo ejecutable y verificable.
 
