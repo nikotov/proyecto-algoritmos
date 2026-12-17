@@ -33,6 +33,7 @@ code,.mono{font-family:var(--mono)}
 .chip.off{background:#0b1022;border-color:#3b4a86;color:#9fb0ee}
 .chip.half{background:#2a3358;border-color:#6e7cb4;color:#cdd6ff}
 .chip.good{background:#12402f;border-color:var(--green)} .chip.bad{background:#4a1822;border-color:var(--red)}
+.chip.mini{min-width:0;height:44px;font-size:19px;padding:0 16px;border-radius:22px}
 .box{background:var(--panel);border:1.5px solid #2c3963;border-radius:18px;padding:18px 22px}
 .row{display:flex;align-items:center;gap:14px}
 .abs{position:absolute}
@@ -273,28 +274,46 @@ th{color:var(--mut);font-weight:600}
 <section class="slide" data-who="j">
   <div class="kicker">Parte 2 · el regreso h</div>
   <h2>Lo que devuelve el solver: S, con z = 1</h2>
-  <div id="strip1" style="position:absolute;left:72px;top:230px"></div>
-  <p class="rise" style="position:absolute;left:72px;top:380px;font-size:24px">Solución verificada de f(x) (instancia de la traza, n = 4). Pero <b class="o">z = 1</b>: no es la solución «cómoda» de la prueba.</p>
-  <p class="rise2 mut" style="position:absolute;left:72px;top:450px">Recortar S a las 4 primeras posiciones, (1,0,0,1), <b class="r">no</b> satisface x. Hay 4 soluciones así entre las 20 con z = 1.</p>
+  <div id="strip1" style="position:absolute;left:72px;top:175px"></div>
+  <p class="rise" style="position:absolute;left:72px;top:290px;font-size:24px">Solución verificada de f(x) (instancia de la traza, n = 4). Pero <b class="o">z = 1</b>: no es la solución «cómoda» de la prueba.</p>
+  <p class="rise2 mut" style="position:absolute;left:72px;top:335px;font-size:20px">Recortar S a las 4 primeras posiciones, (1,0,0,1), <b class="r">no</b> satisface x. Hay 4 soluciones así entre las 20 con z = 1.</p>
+  <div class="box" data-morph="c3box" style="position:absolute;left:72px;top:410px;width:1136px;height:250px;padding:24px 30px">
+    <p class="small" style="margin-bottom:22px"><b>Cláusula C₃ del ejemplo:</b> (x₂ ∨ ¬x₄ ∨ x₃) &nbsp;<span class="mut">— los valores que tiene en la solución de arriba</span></p>
+    <div class="row" style="gap:10px;flex-wrap:wrap"><span class="chip mini off" data-morph="c3a">x₂ = 0</span><span class="mut">∨</span><span class="chip mini off" data-morph="c3b">¬x₄ = 0</span><span class="mut">∨</span><span class="chip mini off" data-morph="c3c">x₃ = 0</span><span class="mut" style="margin:0 4px">+</span><span class="chip mini on" data-morph="c3z">z = 1</span></div>
+    <div class="row" style="gap:16px;margin-top:22px"><span class="chip mini bad" data-morph="c3sin">sin z: 0∨0∨0 = 0 ✗ no vale</span><span class="chip mini good" data-morph="c3con">con z: NAE(0,0,0,1) ✓ cumple</span></div>
+    <p class="small mut" style="margin-top:22px">Con z = 1 la cláusula NAE se cumple, pero la cláusula original de 3-SAT (sin z) deja de valer: las tres variables son 0.</p>
+  </div>
 </section>
 
 <!-- 11 · h (complemento) -->
 <section class="slide" data-who="j">
   <div class="kicker">Parte 2 · el regreso h</div>
   <h2>Si z = 1, complementamos: S̄ también es solución</h2>
-  <div id="strip2" style="position:absolute;left:72px;top:230px"></div>
-  <p class="rise" style="position:absolute;left:72px;top:380px;font-size:24px">NAE no distingue una asignación de su complemento, así que S̄ cumple las mismas 8 cláusulas, y ahora <b class="o">z = 0</b>.</p>
+  <div id="strip2" style="position:absolute;left:72px;top:175px"></div>
+  <p class="rise" style="position:absolute;left:72px;top:290px;font-size:24px">NAE no distingue una asignación de su complemento, así que S̄ cumple las mismas 8 cláusulas, y ahora <b class="o">z = 0</b>.</p>
+  <div class="box" data-morph="c3box" style="position:absolute;left:72px;top:410px;width:1136px;height:250px;padding:24px 30px">
+    <p class="small" style="margin-bottom:22px"><b>Cláusula C₃ del ejemplo:</b> (x₂ ∨ ¬x₄ ∨ x₃) &nbsp;<span class="mut">— los valores que tiene en la solución de arriba</span></p>
+    <div class="row" style="gap:10px;flex-wrap:wrap"><span class="chip mini on" data-morph="c3a">x₂ = 1</span><span class="mut">∨</span><span class="chip mini on" data-morph="c3b">¬x₄ = 1</span><span class="mut">∨</span><span class="chip mini on" data-morph="c3c">x₃ = 1</span><span class="mut" style="margin:0 4px">+</span><span class="chip mini off" data-morph="c3z">z = 0</span></div>
+    <div class="row" style="gap:16px;margin-top:22px"><span class="chip mini good" data-morph="c3sin">sin z: 1∨1∨1 = 1 ✓ vale</span><span class="chip mini good" data-morph="c3con">con z: NAE(1,1,1,0) ✓ cumple</span></div>
+    <p class="small mut" style="margin-top:22px">Al complementar, C₃ pasa a 1∨1∨1 y vale sin z; con z = 0, NAE(1,1,1,0) sigue cumpliéndose.</p>
+  </div>
 </section>
 
 <!-- 12 · h (recorte) -->
 <section class="slide" data-who="j">
   <div class="kicker">Parte 2 · el regreso h</div>
   <h2>h(S) = las n primeras posiciones de S̄</h2>
-  <div id="strip3" style="position:absolute;left:72px;top:230px"></div>
-  <div class="thm rise2" style="position:absolute;left:72px;top:400px;width:1136px">
+  <div id="strip3" style="position:absolute;left:72px;top:175px"></div>
+  <div class="thm rise2" style="position:absolute;left:72px;top:290px;width:1136px">
     <p><b>Teorema.</b> Para <b>toda</b> solución S de f(x), h(S) satisface x. La prueba no usa nada de S salvo ser solución: no depende de la solución que construye la demostración.</p>
   </div>
-  <p class="rise3 mut" style="position:absolute;left:72px;top:520px">(0,1,1,0) ✓ &nbsp;·&nbsp; C₁: x₂ &nbsp; C₂: ¬x₄ &nbsp; C₃: x₂ &nbsp; C₄: ¬x₁</p>
+  <div class="rise3" id="cw" style="position:absolute;left:72px;top:395px;width:1136px">
+    <div class="row" style="gap:12px;margin-bottom:14px"><span class="mut small" style="margin-right:6px">h(S) = (0,1,1,0) · elige una cláusula:</span><span id="cwtabs" class="row" style="gap:10px"></span></div>
+    <div class="row" style="gap:20px;align-items:stretch">
+      <div class="box" style="flex:1;padding:16px 20px"><b class="b">3-SAT · la cláusula original</b><div id="cw3" style="margin-top:12px"></div></div>
+      <div class="box" style="flex:1;padding:16px 20px"><b class="o">NAE · la cláusula traducida (z = 0)</b><div id="cwn" style="margin-top:12px"></div></div>
+    </div>
+  </div>
 </section>
 
 <!-- 13 · evidencia -->
@@ -394,10 +413,10 @@ const NOTES = [
  "JOSHUA · 4:30–5:00. Paso 2: NAE de 4 literales; con z=0 equivale a la cláusula original.",
  "JOSHUA · 5:00–5:40. Paso 3: se parte en dos con una variable fresca y. Tamaño n+m+1 variables, 2m cláusulas, O(m).",
  "JOSHUA · 5:40–6:40. Lema del gadget (interactivo). Ida: z=0, y=¬(a∨b). Vuelta: complemento si z=1, luego el lema.",
- "JOSHUA · 6:40–7:10. Lo que devuelve el solver puede tener z=1; el recorte directo falla (4 de 20 soluciones con z=1).",
- "JOSHUA · 7:10–7:40. h complementa si z=1. Es válido por simetría.",
+ "JOSHUA · 6:40–7:10. Lo que devuelve el solver puede tener z=1; el recorte directo falla (4 de 20 soluciones con z=1). Mira C₃ = x₂∨¬x₄∨x₃: con los valores 0,0,0 sin z no vale, pero con z=1 el NAE(0,0,0,1) sí se cumple. El solver resolvió la versión «espejo» de la cláusula.",
+ "JOSHUA · 7:10–7:40. h complementa si z=1. Es válido por simetría. La misma C₃ ahora tiene 1,1,1: vale sin z, y con z=0 NAE(1,1,1,0) sigue cumpliéndose. z=0 es el caso donde NAE significa exactamente a∨b∨c.",
  "JOSHUA · 7:40–8:10. h = primeras n posiciones. Teorema: para TODA solución S de f(x).",
- "JOSHUA · 8:10–8:40. Evidencia: 61/61, 61/61, 1112 soluciones. Las dos trazas están en el informe. Es evidencia; la prueba está escrita.",
+ "JOSHUA · 8:10–8:40. Evidencia: 61/61, 61/61, 1112 soluciones. Las dos trazas están en el informe. Es evidencia; la prueba está escrita. Baterías = pruebas automáticas: un conjunto de casos que se corren juntos y se comparan contra una respuesta conocida (la fuerza bruta, que prueba las 2ⁿ asignaciones y por eso solo se usa en fórmulas pequeñas).",
  "NICOLÁS · 8:40–9:10. Hipótesis previa, escrita antes de la corrida final: el directo es más rápido. Tres razones: modelo 5,3× más grande, simetría S↔S̄, estructura perdida. No esperamos diferencia de clase, sí un factor constante.",
  "NICOLÁS · 9:10–9:30. Tiempos por tamaño, mediana de 5, escala log, límite 60 s. El desvío queda por encima en casi todos los tamaños y llega al límite desde n=175; el directo, desde n=250.",
  "NICOLÁS · 9:30–9:45. Fracción resuelta: el directo resuelve todas hasta n=200 (46/50); el desvío, hasta n=150 (37/50).",
@@ -462,6 +481,24 @@ function gad(){
 }
 gt.forEach(e=>e.addEventListener('click',()=>{e.classList.toggle('on');e.classList.toggle('off');gad()}));gad();
 
+/* --- widget de cláusulas (slide 12) --- */
+const XA=[0,1,1,0],CL=[[[4,0],[2,0],[3,0]],[[3,1],[4,1],[2,1]],[[2,0],[4,1],[3,0]],[[2,1],[1,1],[4,0]]];
+const sub=['₁','₂','₃','₄'],lt=l=>(l[1]?'¬':'')+'x'+sub[l[0]-1],lv=l=>l[1]?1-XA[l[0]-1]:XA[l[0]-1];
+const vc=(t,v)=>`<span class="chip mini ${v?'on':'off'}">${t} = ${v}</span>`;
+let cwSel=0;
+function cwRender(){
+  const L=CL[cwSel],v=L.map(lv),[a,b,c]=v,y=1-(a|b);
+  document.getElementById('cwtabs').innerHTML=CL.map((C,i)=>`<span class="chip mini cl ${i===cwSel?'on':'off'}" data-i="${i}" style="cursor:pointer">C${sub[i]}</span>`).join('');
+  const orr=L.map(lt).join(' ∨ ');
+  document.getElementById('cw3').innerHTML=
+    `<p class="small mono" style="margin-bottom:10px">(${orr})</p><div class="row" style="gap:8px;flex-wrap:wrap">${L.map((l,i)=>vc(lt(l),v[i])).join('<span class="mut">∨</span>')}</div>`+
+    `<p class="small" style="margin-top:12px"><b class="g">✓</b> ${a} ∨ ${b} ∨ ${c} = ${a|b|c}: al menos un literal verdadero.</p>`;
+  document.getElementById('cwn').innerHTML=
+    `<p class="small mono" style="margin-bottom:10px">NAE(${L.map(lt).join(', ')}, z)</p><div class="row" style="gap:8px;flex-wrap:wrap">${L.map((l,i)=>vc(lt(l),v[i])).join('')}${vc('z',0)}</div>`+
+    `<p class="small" style="margin-top:12px"><b class="g">✓</b> NAE(${a},${b},${c},0): hay un 1 (el literal verdadero) y el 0 de z.<br><span class="mut">Partida con y = ¬(${a}∨${b}) = ${y}: NAE(${a},${b},${y}) ✓ y NAE(${1-y},${c},0) ✓</span></p>`;
+}
+document.getElementById('cwtabs').addEventListener('click',e=>{const t=e.target.closest('.cl');if(!t)return;cwSel=+t.dataset.i;cwRender()});
+cwRender();
 /* --- gráficas con datos reales (slides 14–15) --- */
 function plot(id,kind){
   const P=document.getElementById(id);P.innerHTML='';
@@ -512,7 +549,7 @@ addEventListener('keydown',e=>{
   else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
 });
 document.getElementById('stage').addEventListener('click',e=>{
-  if(e.target.closest('.tog,.gt'))return;
+  if(e.target.closest('.tog,.gt,.cl'))return;
   const r=stage.getBoundingClientRect();go(e.clientX-r.left>r.width/2?cur+1:cur-1);
 });
 const h0=parseInt(location.hash.slice(1));if(h0>0)cur=Math.min(slides.length,h0)-1;
