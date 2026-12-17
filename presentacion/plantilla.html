@@ -312,6 +312,24 @@ th{color:var(--mut);font-weight:600}
   </div>
 </section>
 
+<!-- 13b · hipótesis previa -->
+<section class="slide" data-who="n">
+  <div class="kicker">Parte 3 · ¿vale la pena el desvío?</div>
+  <h2>Hipótesis previa, escrita antes de la corrida final</h2>
+  <div class="box rise" style="position:absolute;left:72px;top:170px;width:1136px">
+    <p style="font-size:30px"><b class="b">El camino directo será más rápido</b> que el desvío f → NAE → h.</p>
+  </div>
+  <div class="row" style="position:absolute;left:72px;top:290px;gap:24px;align-items:stretch">
+    <div class="box rise2" style="width:360px"><b class="o">1 · Modelo más grande</b><p class="small mut">El desvío tiene n+m+1 ≈ 5,3·n variables y 2m restricciones; el directo, n y m.</p></div>
+    <div class="box rise2" style="width:360px"><b class="o">2 · Simetría S ↔ S̄</b><p class="small mut">NAE duplica el espacio de búsqueda en las instancias infactibles, y el solver debe agotarlo.</p></div>
+    <div class="box rise2" style="width:360px"><b class="o">3 · Estructura perdida</b><p class="small mut">Cada yⱼ aparece solo en dos cláusulas; el solver ya no ve un problema de 3-SAT.</p></div>
+  </div>
+  <div class="box rise3" style="position:absolute;left:72px;top:520px;width:1136px">
+    <p class="small"><b>Esperamos</b> un factor constante de varias veces y que el desvío deje de resolver a un tamaño menor. <b>No esperamos</b> una diferencia de clase: ambos son modelos de tamaño lineal para el mismo problema NP-completo.<br>
+    <span class="mut">Diseño: 3-SAT aleatorio con m = 4,26·n, n de 20 a 250, 5 instancias por tamaño, límite 60 s, mismas instancias en los dos caminos, todo verificado.</span></p>
+  </div>
+</section>
+
 <!-- 14 · experimento: tiempos -->
 <section class="slide" data-who="n">
   <div class="kicker">Parte 3 · ¿vale la pena el desvío?</div>
@@ -328,6 +346,22 @@ th{color:var(--mut);font-weight:600}
   <div class="legend"><span><i style="background:var(--blue)"></i>directo</span><span><i style="background:var(--orange)"></i>desvío</span></div>
   <div class="plot" id="plotF"></div>
   <p class="mut small" style="position:absolute;left:72px;top:640px">Pareado: de 37 instancias resueltas por ambos, el directo ganó en <b>33</b> (razón mediana <b>3,6×</b>). 46/50 resueltas frente a 37/50. Los dos caminos coinciden siempre que ambos terminan.</p>
+</section>
+
+<!-- 15b · tamaño del modelo y control -->
+<section class="slide" data-who="n">
+  <div class="kicker">Parte 3 · ¿vale la pena el desvío?</div>
+  <h2>El costo está en el tamaño del modelo</h2>
+  <div class="row" style="position:absolute;left:72px;top:200px;gap:60px;align-items:flex-start">
+    <div class="kpi"><span class="v o">5,3×</span><span class="t">variables del desvío<br>(n+m+1 frente a n) · 2× restricciones</span></div>
+    <div class="kpi"><span class="v b">33/37</span><span class="t">pares donde el directo gana<br>signo unilateral, p ≈ 5·10⁻⁷</span></div>
+    <div class="kpi"><span class="v g">3,6×</span><span class="t">razón mediana desvío/directo<br>(de 1,8× a 7,2× según el tamaño)</span></div>
+  </div>
+  <div class="box rise2" style="position:absolute;left:72px;top:400px;width:1136px">
+    <p class="small"><b>Control con instancias fáciles</b> (m = 3·n, todas «sí», 1 nodo): el desvío paga igual su tamaño.<br>
+    <span class="mono">n = 1000 · directo 0,07 s · desvío 2,12 s</span> &nbsp;— el directo gana en 13 de 15 pares (razón mediana 17,4×) y ninguna instancia llegó al límite.</p>
+  </div>
+  <p class="mut small rise3" style="position:absolute;left:72px;top:600px;width:1136px">Con 5 instancias por tamaño las medianas son ruidosas; el desvío ganó en 4 de los 37 pares. Los timeouts censuran los tiempos: la diferencia real es mayor.</p>
 </section>
 
 <!-- 16 · conclusion -->
@@ -364,9 +398,11 @@ const NOTES = [
  "JOSHUA · 7:10–7:40. h complementa si z=1. Es válido por simetría.",
  "JOSHUA · 7:40–8:10. h = primeras n posiciones. Teorema: para TODA solución S de f(x).",
  "JOSHUA · 8:10–8:40. Evidencia: 61/61, 61/61, 1112 soluciones. Las dos trazas están en el informe. Es evidencia; la prueba está escrita.",
- "NICOLÁS · 8:40–9:20. Hipótesis previa: el directo es más rápido (menos variables y restricciones). Resultado: mostrar la gráfica de tiempos.",
- "NICOLÁS · 9:20–9:40. Fracción resuelta por tamaño; hasta dónde llega cada camino.",
- "AMBOS · 9:40–10:00. Conclusión, límites del experimento, y pasamos a la demostración en vivo con demo.py."
+ "NICOLÁS · 8:40–9:10. Hipótesis previa, escrita antes de la corrida final: el directo es más rápido. Tres razones: modelo 5,3× más grande, simetría S↔S̄, estructura perdida. No esperamos diferencia de clase, sí un factor constante.",
+ "NICOLÁS · 9:10–9:30. Tiempos por tamaño, mediana de 5, escala log, límite 60 s. El desvío queda por encima en casi todos los tamaños y llega al límite desde n=175; el directo, desde n=250.",
+ "NICOLÁS · 9:30–9:45. Fracción resuelta: el directo resuelve todas hasta n=200 (46/50); el desvío, hasta n=150 (37/50).",
+ "NICOLÁS · 9:45–10:00. Tamaño del modelo y control con m=3n: el desvío paga su tamaño aun en instancias fáciles. 33 de 37 pares, p≈5·10⁻⁷, razón mediana 3,6.",
+ "JOSHUA · 10:00–10:20. Conclusión, límites del experimento, y pasamos a la demostración en vivo con demo.py."
 ];
 
 const slides=[...document.querySelectorAll('.slide')];
